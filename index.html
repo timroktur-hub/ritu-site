@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Ritu · конструктор виртуальных сотрудников</title>
+<meta name="description" content="Ritu создаёт виртуального сотрудника, который структурирует, автоматизирует и визуализирует нужные вещи.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Cpath fill='%23fff' d='M9.6 25V7.4h7.4c3.8 0 6.2 2.1 6.2 5.3 0 2.7-1.7 4.6-4.2 5.2L24.6 25h-4.4l-4.2-6.6h-2.2V25H9.6zm4.2-10.4h3c1.7 0 2.7-.8 2.7-2.1s-1-2.1-2.7-2.1h-3v4.2z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #161616;
+  --muted: #5c5c5c;
+  --line: #e4e4e4;
+  --panel: #f3f3f3;
+  --soft: #f6f6f6;
+  --black: #111111;
+  --serif: "Instrument Serif", "Iowan Old Style", Palatino, Georgia, serif;
+  --sans: Manrope, "Avenir Next", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 14px;
+  --blue: #e7f1ff;
+  --pink: #fde8f3;
+  --sand: #f6f0e4;
+  --mint: #e7f6ee;
+  --violet: #efe7ff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.55; color: var(--ink); background: #fff; }
+a, a:visited { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+::selection { background: var(--black); color: #fff; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 12px; top: -48px; z-index: 50; background: var(--black); color: #fff; padding: 8px 12px; border-radius: 10px; }
+.skip:focus { top: 12px; }
+.wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.site-header {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 28px;
+  width: 100%; min-height: 72px; padding: 0 28px;
+  background: rgba(255,255,255,.78);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(17,17,17,.08);
+}
+.site-header.is-scrolled { background: rgba(255,255,255,.94); }
+.logo { flex: 0 0 auto; font-family: var(--serif); font-size: 30px; line-height: 1; letter-spacing: -.03em; text-decoration: none; color: var(--black); }
+.nav { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.nav a { text-decoration: none; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.nav a:hover { text-decoration: underline; }
+.header-end { margin-left: auto; display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+.langs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.72); }
+.lang { border: 0; background: transparent; border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; cursor: pointer; }
+.lang[aria-pressed="true"] { background: var(--black); color: #fff; }
+.btn, .btn:visited {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 0 16px; border-radius: 12px;
+  background: var(--black); color: #fff; text-decoration: none;
+  border: 1px solid var(--black); font-size: 14px; font-weight: 600;
+  white-space: nowrap; cursor: pointer;
+}
+.btn:hover { background: #2a2a2a; }
+.btn.ghost, .btn.ghost:visited { background: #fff; color: var(--black); border-color: #d0d0d0; }
+.btn.ghost:hover { background: var(--panel); }
+.burger { display: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #fff; padding: 0; position: relative; cursor: pointer; }
+.burger .bars, .burger .bars::before, .burger .bars::after { position: absolute; left: 12px; width: 16px; height: 1.5px; background: var(--black); }
+.burger .bars { top: 20px; }
+.burger .bars::before, .burger .bars::after { content: ""; left: 0; }
+.burger .bars::before { top: -6px; }
+.burger .bars::after { top: 6px; }
+.burger[aria-expanded="true"] .bars { display: none; }
+.burger[aria-expanded="true"]::after { content: "×"; font-size: 28px; line-height: 1; color: var(--black); }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.03em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; margin: 0 0 14px; }
+h2 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; margin: 0 0 12px; }
+h3 { font-size: 28px; line-height: 1.12; margin: 8px 0; }
+p { margin: 0 0 12px; }
+.dim { color: #8a8a8a; }
+.eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .04em; color: #6a6a6a; }
+.eyebrow::before { content: "//"; color: #a3a3a3; }
+.lede { font-size: 18px; line-height: 1.5; max-width: 46ch; color: #2c2c2c; }
+.intro { max-width: 62ch; color: #333; margin: 0 0 22px; }
+.mono, .fig, .price { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.price { margin: 14px 0; font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 6px 8px; font-size: 13px; font-weight: 600; }
+section { padding: 76px 0; scroll-margin-top: 84px; }
+.hero { padding: 48px 0 64px; background-color: #fff; background-image: radial-gradient(rgba(17,17,17,.18) 1.15px, transparent 1.15px); background-size: 18px 18px; }
+.hero-grid, .split, .lead-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 36px; align-items: center; }
+.lead-grid { align-items: start; }
+.sources { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 22px; color: var(--muted); font-size: 13px; }
+.sources b { color: var(--ink); font-weight: 600; }
+.src { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; color: var(--ink); }
+.shift { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 28px; }
+.shift article, .sheet { background: var(--panel); border-radius: var(--r); padding: 18px; min-width: 0; }
+.shift .was { color: var(--muted); text-decoration: line-through; font-family: var(--mono); font-size: 13px; }
+.shift .now { font-family: var(--mono); font-size: 22px; margin: 6px 0 0; }
+.problems { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.problem { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 16px; min-width: 0; display: flex; flex-direction: column; }
+.problem h3 { margin-top: 8px; }
+.problem p { color: #333; flex: 1; }
+.problem .fig { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.03em; margin: 14px 0 0; }
+.problem .cap { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.sum { margin-top: 14px; background: var(--soft); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
+.sum-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.sum strong { display: block; font-family: var(--mono); font-size: clamp(20px, 2.4vw, 28px); font-weight: 500; letter-spacing: -.03em; }
+.sum span { color: var(--muted); font-size: 13px; }
+.pts { display: grid; gap: 10px; }
+.pt { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.pt b { display: block; }
+.cycle { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 18px; }
+.cycle span, .life span { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 600; }
+.price-bar { background: var(--black); color: #fff; border-radius: var(--r); padding: 16px 18px; margin: 8px 0 28px; }
+.price-bar p { margin: 0; }
+.steps-list { list-style: none; margin: 0; padding: 0; }
+.step { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 28px; align-items: start; padding: 34px 0; border-top: 1px solid var(--line); }
+.step:nth-child(even) .step-copy { order: 2; }
+.ticks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.ticks li { padding-left: 18px; position: relative; }
+.ticks li::before { content: "✦"; position: absolute; left: 0; color: #3a3a3a; }
+.note { background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+.faq { border-bottom: 1px solid var(--line); }
+.faq-item { border-top: 1px solid var(--line); }
+.faq-item summary { cursor: pointer; font-weight: 600; padding: 16px 0; display: flex; justify-content: space-between; gap: 16px; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; font-family: var(--mono); }
+.faq-item[open] summary::after { content: "–"; }
+.faq-item p { margin: 0 0 16px; max-width: 68ch; color: #333; }
+.form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.full { grid-column: 1 / -1; }
+label { display: grid; gap: 6px; min-width: 0; }
+label span { font-size: 13px; font-weight: 600; }
+input, textarea { width: 100%; min-width: 0; border: 1px solid #d0d0d0; background: #fff; border-radius: 12px; padding: 12px; font-size: 16px; }
+textarea { min-height: 110px; resize: vertical; }
+.check { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; font-size: 13px; color: #333; }
+.check .err { flex: 1 0 100%; min-height: 0; padding-left: 22px; }
+.check input { width: auto; margin-top: 3px; }
+.err { color: #333; font-size: 13px; min-height: 1em; }
+#form-status { min-height: 1.2em; margin-top: 8px; }
+footer { background: #fff; padding-top: 48px; border-top: 1px solid var(--line); }
+.foot { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr); gap: 22px; }
+.foot a { display: block; text-decoration: none; padding: 3px 0; }
+.foot a:hover { text-decoration: underline; }
+.foot h2 { font-size: 32px; margin: 0 0 8px; }
+dl { margin: 0; }
+dt { font-size: 12px; color: var(--muted); }
+dd { margin: 0 0 8px; }
+.legal { width: min(1120px, calc(100% - 48px)); margin: 18px auto 0; padding: 14px 0 28px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.legal a { color: inherit; text-decoration: none; }
+.legal a:hover { text-decoration: underline; }
+.switch { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0,1fr); gap: 16px; align-items: start; }
+.switch-list { display: flex; flex-direction: column; gap: 6px; }
+.tab { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 14px; padding: 12px 14px; cursor: pointer; color: var(--ink); }
+.tab:hover { background: var(--panel); }
+.tab .k { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.tab strong { display: block; font-size: 16px; margin-top: 2px; }
+.tab small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+.tab[aria-selected="true"], .tab[aria-selected="true"]:hover { background: var(--black); color: #fff; }
+.tab[aria-selected="true"] .k, .tab[aria-selected="true"] small { color: #cfcfcf; }
+.panel { background: var(--panel); border-radius: var(--r); padding: 18px; min-width: 0; }
+.panel h3 { margin-top: 0; }
+.mock-slot, .app-fit { container-type: inline-size; container-name: mock; min-width: 0; max-width: 100%; }
+.app { display: grid; grid-template-columns: 128px minmax(0,1fr); min-width: 0; max-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.side { background: #fafafa; border-right: 1px solid var(--line); padding: 10px 8px; font-size: 11px; }
+.brand { display: flex; gap: 6px; align-items: center; font-weight: 700; margin-bottom: 8px; }
+.mark { width: 18px; height: 18px; border-radius: 5px; background: var(--black); color: #fff; display: grid; place-items: center; font-size: 11px; }
+.side button, .side .item { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 4px 6px; border-radius: 6px; color: #333; font-size: 11px; }
+.side .on { background: #fff; font-weight: 700; }
+.side .tag { margin: 8px 6px 4px; color: #8a8a8a; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; }
+.workspace { display: grid; min-width: 0; }
+.workspace, .top, .board, .cards, .card, .wins, .win, .tiles, .tile, .blocks, .block, .hero-mock { min-width: 0; max-width: 100%; }
+.top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid var(--line); background: #fafafa; }
+.search { flex: 1 1 120px; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: #6a6a6a; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container mock (max-width: 680px) {
+  .hero-mock, .app { grid-template-columns: minmax(0,1fr); }
+  .side { display: none; }
+}
+.mbtn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 600; }
+.mbtn.dark { background: var(--black); color: #fff; border-color: var(--black); }
+.board { padding: 10px; display: grid; gap: 8px; min-width: 0; background-image: radial-gradient(rgba(17,17,17,.12) 1px, transparent 1px); background-size: 14px 14px; }
+.cards { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.card { background: #f6f6f6; border-radius: 10px; padding: 8px; min-width: 0; }
+.card h4 { margin: 0 0 4px; font-size: 13px; font-family: var(--sans); letter-spacing: 0; }
+.card p, .card li { font-size: 12px; margin: 0; }
+.card ul { margin: 4px 0 0; padding-left: 14px; }
+.meta { font-family: var(--mono); font-size: 11px; color: #333; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 46px; margin-top: 6px; }
+.bars i { display: block; flex: 1; background: #161616; border-radius: 2px 2px 0 0; min-width: 0; }
+.hero-mock { display: grid; grid-template-columns: minmax(0,1fr) 150px; gap: 10px; align-items: end; min-width: 0; }
+.hero h1 { min-height: 3.15em; }
+.shot { position: relative; overflow: hidden; border-radius: 22px; padding: 14px; background: radial-gradient(120% 90% at 0% 0%, #e7f1ff 0%, transparent 58%), radial-gradient(90% 80% at 100% 8%, #efe7ff 0%, transparent 52%), radial-gradient(80% 70% at 100% 100%, #fde8f3 0%, transparent 48%), radial-gradient(70% 60% at 0% 100%, #f6f0e4 0%, transparent 46%), #f6f3fb; }
+.shot::after { content: ""; position: absolute; z-index: 4; inset: -35% -70%; pointer-events: none; background: linear-gradient(100deg, transparent 40%, rgba(255,255,255,.2) 46%, rgba(255,255,255,.78) 50%, rgba(255,255,255,.2) 54%, transparent 60%); transform: translateX(-42%); }
+.switch > div:last-child { position: relative; min-width: 0; }
+.hero .app, .split .app { border-color: #ddd4f0; box-shadow: 0 18px 40px rgba(72, 52, 130, .1); }
+.split .app-fit { border-radius: 18px; padding: 10px; background: linear-gradient(165deg, #e7f1ff 0%, #efe7ff 42%, #fde8f3 74%, #f6f0e4 100%); }
+.hero .side { background: #f3eefe; }
+.phone { background: var(--black); color: #fff; border-radius: 18px; padding: 10px; display: grid; gap: 6px; }
+.phone .who { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: #cfcfcf; }
+.bubble { border-radius: 10px; padding: 6px 8px; font-size: 12px; background: #2a2a2a; }
+.bubble.ai { background: #e7f1ff; color: #16324f; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+.tile { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-width: 0; }
+.tile b { display: block; font-size: 12px; }
+.tile span { display: block; color: var(--muted); font-size: 11px; }
+.onoff { margin-top: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; }
+.wins { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.win { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-width: 0; }
+.win h4 { margin: 0 0 4px; font-size: 13px; }
+.ai-line { margin-top: 6px; background: #eef3f8; border-radius: 8px; padding: 6px; font-size: 12px; }
+.vtab { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 7px; font-size: 12px; cursor: pointer; }
+.vtab[aria-selected="true"] { background: var(--black); color: #fff; border-color: var(--black); }
+.vtable, .kboard, .cal, .gallery { display: grid; gap: 6px; }
+.vtable { grid-template-columns: 1.2fr .8fr .6fr; font-size: 12px; }
+.vtable div { padding: 6px; background: #fff; border-radius: 6px; min-width: 0; }
+.kboard { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.col { background: #fff; border-radius: 8px; padding: 6px; min-width: 0; }
+.col b { display: block; font-size: 11px; margin-bottom: 4px; }
+.cal { grid-template-columns: repeat(7, minmax(0,1fr)); font-size: 11px; text-align: center; }
+.cal i { display: block; padding: 4px 0; font-style: normal; }
+.cal .mark { background: var(--black); color: #fff; }
+.gallery { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.gcard { background: #fff; border-radius: 8px; padding: 6px; min-width: 0; font-size: 11px; }
+.car { height: 28px; border-radius: 6px; background: #f6f0e4; margin-bottom: 4px; }
+.chart { display: grid; gap: 6px; }
+.chart row, .hbar { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 6px; align-items: center; font-size: 12px; }
+.hbar span { display: block; height: 8px; background: #161616; border-radius: 4px; }
+.blocks { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.block { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-width: 0; }
+.block b { display: block; font-size: 13px; }
+.block span { color: var(--muted); font-size: 12px; }
+.flow { font-family: var(--mono); font-size: 11px; }
+.chat { display: grid; gap: 6px; }
+.me { justify-self: end; background: var(--black); color: #fff; border-radius: 10px; padding: 8px; font-size: 13px; max-width: 95%; }
+.bot { background: #eef3f8; border-radius: 10px; padding: 8px; font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+.stats div { background: #fff; border-radius: 8px; padding: 6px; min-width: 0; }
+.stats strong { display: block; font-family: var(--mono); font-size: 14px; }
+.float-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-width: 0; font-size: 12px; }
+.hero-stage { width: min(1180px, calc(100% - 40px)); margin: 0 auto; display: grid; grid-template-columns: minmax(0,230px) minmax(0,1fr) minmax(0,230px); grid-template-areas: "a copy b" "c copy d"; gap: 16px 22px; align-items: center; }
+.f1 { grid-area: a; } .f2 { grid-area: b; margin-top: 28px; } .f3 { grid-area: c; } .f4 { grid-area: d; margin-top: 18px; }
+.hero-copy { grid-area: copy; text-align: center; min-width: 0; }
+.hero-copy .lede, .hero-copy .actions, .hero-copy .chips { margin-inline: auto; justify-content: center; }
+.hero-copy .eyebrow { justify-content: center; }
+.under-hero { width: min(980px, calc(100% - 40px)); margin: 28px auto 0; }
+body.field { background-color: #fff; background-image: radial-gradient(rgba(17,17,17,.16) 1.15px, transparent 1.15px); background-size: 18px 18px; }
+body.field .hero { background: transparent; }
+body.field .wash-a { background: var(--blue); }
+body.field .wash-b { background: var(--pink); }
+body.field .wash-c { background: var(--sand); }
+body.field .wash-d { background: var(--violet); }
+.panel { background: linear-gradient(165deg, #efe7ff 0%, #e7f1ff 42%, #fde8f3 78%, #f6f0e4 100%); }
+.shift article:nth-child(1) { background: var(--blue); }
+.shift article:nth-child(2) { background: var(--violet); }
+.shift article:nth-child(3) { background: var(--sand); }
+body.field .bars i { background: #3d6fbf; }
+body.field .sum { background: #f7f1e8; }
+body.field .bubble.ai, body.field .bot, body.field .ai-line { background: #e7f1ff; color: #16324f; }
+.solid { background: #fff; }
+@media (max-width: 979px) {
+  .wrap, .legal { width: min(1120px, calc(100% - 32px)); }
+  .site-header { gap: 10px; padding: 10px 12px; flex-wrap: wrap; }
+  .nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 0; padding: 6px 16px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  .nav.is-open { display: flex; background: #fff; }
+  .nav a { padding: 12px 0; font-size: 18px; }
+  .burger { display: inline-flex; align-items: center; justify-content: center; }
+  .header-end { gap: 8px; }
+  .hero-grid, .split, .lead-grid, .problems, .shift, .step, .switch, .foot, .form-grid, .sum-grid, .hero-mock { grid-template-columns: minmax(0,1fr); }
+  .step:nth-child(even) .step-copy { order: 0; }
+  .full { grid-column: auto; }
+  section { padding: 52px 0; scroll-margin-top: 96px; }
+  h1 { font-size: clamp(32px, 9vw, 46px); }
+  .app { grid-template-columns: minmax(0,1fr); }
+  .side { display: none; }
+  .tiles, .wins, .blocks, .stats, .gallery, .kboard { grid-template-columns: minmax(0,1fr); }
+  .cards { grid-template-columns: minmax(0,1fr); }
+  .hero-stage { width: min(1180px, calc(100% - 32px)); grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "copy copy" "a b" "c d"; }
+  .f2, .f4 { margin-top: 0; }
+  .under-hero { width: min(980px, calc(100% - 32px)); }
+  .logo { font-size: 28px; }
+  .phone { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .shift .now, main section h2, main section .problem, main section .pt, main section .sum, main section .price-bar, main section .faq-item, main section .sheet, main section .cycle, main section .panel, main section .switch-list .tab, main section:not(#top) .eyebrow { opacity: 1 !important; transform: none !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header { transition: background-color .2s linear; }
+  .hero .shot { animation: drift-frame 9.5s ease-in-out infinite; }
+  .hero .shot::after { animation: ritu-sheen 6.5s ease-in-out infinite alternate; }
+  .hero .card:nth-child(1) { animation: drift-a 6s ease-in-out infinite; }
+  .hero .card:nth-child(2) { animation: drift-b 8.5s ease-in-out infinite; }
+  .hero .card:nth-child(3) { animation: drift-c 11.5s ease-in-out infinite; }
+  .hero .card:nth-child(4) { animation: drift-d 14s ease-in-out infinite; }
+  .hero .phone { animation: drift-phone 7.2s ease-in-out infinite; }
+  .shift article:nth-child(1) { animation: drift-b 7.4s ease-in-out infinite; }
+  .shift article:nth-child(2) { animation: drift-c 10.6s ease-in-out infinite; }
+  .shift article:nth-child(3) { animation: drift-a 13.2s ease-in-out infinite; }
+  .shift .now { animation: ritu-now .85s ease both; }
+  .shift article:nth-child(2) .now { animation-delay: .18s; }
+  .shift article:nth-child(3) .now { animation-delay: .36s; }
+  main section h2,
+  main section .problem,
+  main section .pt,
+  main section .sum,
+  main section .price-bar,
+  main section .faq-item,
+  main section .sheet,
+  main section .cycle,
+  main section .panel,
+  main section .switch-list .tab,
+  main section:not(#top) .eyebrow {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  main section.is-in h2,
+  main section.is-in .problem,
+  main section.is-in .pt,
+  main section.is-in .sum,
+  main section.is-in .price-bar,
+  main section.is-in .faq-item,
+  main section.is-in .sheet,
+  main section.is-in .cycle,
+  main section.is-in .panel,
+  main section.is-in .switch-list .tab,
+  main section.is-in:not(#top) .eyebrow { animation: ritu-rise .7s cubic-bezier(.16,.84,.32,1) forwards; }
+  main section.is-in .problem:nth-child(2),
+  main section.is-in .pt:nth-child(2),
+  main section.is-in .switch-list .tab:nth-child(2) { animation-delay: .08s; }
+  main section.is-in .problem:nth-child(3),
+  main section.is-in .pt:nth-child(3),
+  main section.is-in .switch-list .tab:nth-child(3),
+  main section.is-in .faq-item:nth-child(2) { animation-delay: .16s; }
+  main section.is-in .switch-list .tab:nth-child(4),
+  main section.is-in .faq-item:nth-child(3) { animation-delay: .24s; }
+  main section.is-in .faq-item:nth-child(4) { animation-delay: .32s; }
+  main section.is-in .faq-item:nth-child(5) { animation-delay: .4s; }
+  main section.is-in .panel.is-entering { animation: ritu-slide-in .5s cubic-bezier(.16,.84,.32,1) forwards; }
+  main section.is-in .panel.is-leaving { position: absolute; z-index: 1; left: 0; right: 0; top: 0; pointer-events: none; animation: ritu-slide-out .42s ease forwards; }
+  main section.is-in .panel.is-entering { position: relative; z-index: 2; }
+}
+@keyframes drift-frame {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-8px, -12px, 0); }
+}
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(10px, -8px, 0); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-9px, 10px, 0); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(7px, 12px, 0); }
+}
+@keyframes drift-d {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-11px, -7px, 0); }
+}
+@keyframes drift-phone {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(6px, -14px, 0); }
+}
+@keyframes ritu-sheen {
+  from { transform: translateX(-46%); }
+  to { transform: translateX(46%); }
+}
+@keyframes ritu-now {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ritu-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ritu-slide-in {
+  from { opacity: 0; transform: translateX(42px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ritu-slide-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-36px); }
+}
+</style>
+</head>
+<body class="field">
+<a class="skip" href="#content">К содержанию</a>
+<header class="site-header">
+  <a class="logo" href="#top">Ritu</a>
+  <nav class="nav" id="nav" aria-label="Разделы"><a href="#problem">Проблема</a>
+<a href="#solution">Решение</a>
+<a href="#how">Как работает</a>
+<a href="#faq">Вопросы</a></nav>
+  <div class="header-end">
+    <div class="langs" role="group" aria-label="Язык">
+      <button type="button" class="lang" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" class="lang" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang" data-lang="me" aria-pressed="false">ME</button>
+    </div>
+    <a class="btn" href="#lead">Оставить заявку</a>
+    <button class="burger" type="button" id="menu" aria-expanded="false" aria-controls="nav">
+      <span class="bars" aria-hidden="true"></span>
+      <span class="sr" id="menu-label">Меню</span>
+    </button>
+  </div>
+</header>
+<main id="content"><section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div><p class="eyebrow">Конструктор виртуальных сотрудников</p>
+<h1>Конструктор виртуальных сотрудников для бизнеса</h1>
+<p class="lede">Ritu создаёт виртуального сотрудника, который структурирует, автоматизирует и визуализирует нужные вещи.</p>
+<p class="price">от $79/мес</p>
+<div class="actions">
+  <a class="btn" href="#lead">Оставить заявку</a>
+  <a class="btn ghost" href="#how">Как это работает</a>
+</div>
+<div class="chips"><span class="chip">AI-native</span><span class="chip">low-code</span><span class="chip">шаблоны под ниши</span></div><div class="sources"><b>Загружает данные из</b>
+  <span class="src">Банк-API</span><span class="src">Google Sheets</span><span class="src">Excel</span>
+  <span class="src">1С</span><span class="src">УПД</span><span class="src">Telegram</span>
+  <span class="src">Email</span><span class="src">Фото чека</span><span class="src">Голос</span>
+</div></div>
+      <div><div class="shot"><div class="mock-slot"><div class="hero-mock"><div class="app-fit"><div class="app" aria-label="ritu.app · Утро основателя">
+  <aside class="side">
+    <div class="brand"><span class="mark">М</span><span>Мой бизнес<br>Рабочее</span></div>
+    <div class="item">Счета</div><div class="item">Документы</div><div class="item">Проекты</div><div class="item">Отчёты</div><div class="item">AI-чат</div><div class="item">Конструктор</div>
+    <div class="item">Сметы · скоро</div>
+    <div class="tag">МОИ МОДУЛИ</div>
+    <div class="item">Операции доска</div><div class="item">Расходы</div><div class="item">Доска бухгалтера</div><div class="item on">Утро основателя</div>
+    <div class="item">+ Создать модуль</div>
+    <div class="item">Профиль</div>
+  </aside>
+  <div class="workspace">
+    <div class="top">
+      <span class="mbtn">Создать</span>
+      <span class="search">Найди или запиши…</span>
+      <span class="mbtn">скрепка</span>
+      <span class="mbtn">микрофон</span>
+      <span class="mbtn dark">→</span>
+      <span class="mbtn">Workspace</span>
+    </div>
+    <div class="board"><div class="cards">
+  <article class="card wash-a">
+    <h4>Утро основателя</h4>
+    <p class="meta">4 требуют решения · ~17 мин</p>
+    <ul>
+      <li>Bravo +38k, просрочен 3 дня</li>
+      <li>Регламент выгрузки</li>
+      <li>Маша ждёт решение</li>
+    </ul>
+  </article>
+  <article class="card wash-b">
+    <h4>Сверка ДДС · май</h4>
+    <p class="meta">91% · AI сшил 12</p>
+    <p>✓132 · ?4</p>
+  </article>
+  <article class="card wash-c">
+    <h4>Выручка по неделям</h4>
+    <div class="bars" aria-hidden="true"><i style="height:42%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:63%"></i><i style="height:80%"></i><i style="height:74%"></i><i style="height:92%"></i></div>
+    <p class="meta">W01–W08</p>
+  </article>
+  <article class="card wash-d">
+    <h4>Прогноз июнь–авг</h4>
+    <p>Цена +10%</p>
+    <p>Отток −12 · Расходы −5%</p>
+    <p class="meta">Прибыль +247k</p>
+  </article>
+</div></div>
+  </div>
+</div></div><aside class="phone" aria-label="Телефон, AI-помощник">
+  <div class="who">AI · ТЕЛЕФОН</div>
+  <div class="bubble">Аренда 300 лар</div>
+  <div class="bubble">Доход 100 дол</div>
+  <div class="bubble">50 лар · интернет</div>
+  <div class="bubble ai">✦ Записал 3 операции</div>
+</aside></div></div></div></div>
+    </div>
+    <div class="shift">
+  <article><p>Внедрение</p><p class="was">2–7 мес</p><p class="now">20 минут</p></article>
+  <article><p>Команда на учёте</p><p class="was">5–6 человек</p><p class="now">1 человек</p></article>
+  <article><p>Расходы на систему</p><p class="was">$3–9k/мес</p><p class="now">от $79/мес</p></article>
+</div>
+  </div>
+</section>
+<section class="solid" id="problem">
+  <div class="wrap">
+    <p class="eyebrow">Проблема</p>
+    <h2>Чтобы бизнес работал структурно, владелец тратит внимание, деньги и время не на бизнес — а на то, чтобы его структурировать и поддерживать, где</h2>
+    <div class="problems">
+      <article class="problem">
+        <p class="eyebrow">01</p>
+        <h3>Внедренцы</h3>
+        <p>Структурируют учёт под бизнес. Поддерживают, переделывают при изменениях.</p>
+        <p class="fig">− $2–4k / мес</p>
+        <p class="cap">на внедрение и поддержку</p>
+      </article>
+      <article class="problem">
+        <p class="eyebrow">02</p>
+        <h3>Разные сервисы</h3>
+        <p>1С · Excel · Google Sheets · Банк-клиент · CRM · Trello · Zoom · Dropbox…</p>
+        <p class="fig">− $300 / мес</p>
+        <p class="cap">7+ подписок + потери на переключении</p>
+      </article>
+      <article class="problem">
+        <p class="eyebrow">03</p>
+        <h3>Команда</h3>
+        <p>5–6 человек: 2 финансиста · 1 бухгалтер · 1 сметчик · 1 экономист · 1 на вводе данных. Долгий подбор, много ошибок.</p>
+        <p class="fig">− $1–5k / мес</p>
+        <p class="cap">зарплат на 5–6 человек</p>
+      </article>
+    </div>
+    <div class="sum">
+      <p class="eyebrow">Итого · чтобы собственник видел цифры</p>
+      <div class="sum-grid">
+        <div><strong>− $3–9k</strong><span>в месяц на систему</span></div>
+        <div><strong>7+</strong><span>разных сервисов</span></div>
+        <div><strong>5–6</strong><span>человек в команде</span></div>
+        <div><strong>2–7 мес</strong><span>на внедрение и согласование</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="solid" id="solution">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Решение</p>
+      <h2>А не нужно внедрять силами команды из 5–6 человек и тратить месяцы.</h2>
+      <p>Ritu заменяет команду внедренцев умным AI внутри и шаблонами — готовыми связками из живых элементов нашего конструктора. Вы просто выбираете нужный.</p>
+      <div class="pts">
+        <div class="pt"><b>AI-онбординг.</b> 5–7 развёрнутых вопросов о бизнесе — AI определяет нишу и структуру.</div>
+        <div class="pt"><b>Шаблоны.</b> Набор форм, представлений, отчётов, правил, процессов, агентов и документов, собранный из живого конструктора под нишу.</div>
+        <div class="pt"><b>Результат.</b> Через 20 минут бизнес работает в Ritu. Без разработчиков и внедренцев.</div>
+      </div>
+    </div>
+    <div><div class="app-fit"><div class="app" aria-label="ritu.app · AI-онбординг">
+  <aside class="side">
+    <div class="brand"><span class="mark">М</span><span>Мой бизнес<br>Рабочее</span></div>
+    <div class="item">Счета</div><div class="item">Документы</div><div class="item">Проекты</div><div class="item">Отчёты</div><div class="item on">AI-чат</div><div class="item">Конструктор</div>
+    <div class="item">Сметы · скоро</div>
+    <div class="tag">МОИ МОДУЛИ</div>
+    <div class="item">Операции доска</div><div class="item">Расходы</div><div class="item">Доска бухгалтера</div><div class="item">Утро основателя</div>
+    <div class="item">+ Создать модуль</div>
+    <div class="item">Профиль</div>
+  </aside>
+  <div class="workspace">
+    <div class="top">
+      <span class="mbtn">Создать</span>
+      <span class="search">Найди или запиши…</span>
+      <span class="mbtn">скрепка</span>
+      <span class="mbtn">микрофон</span>
+      <span class="mbtn dark">→</span>
+      <span class="mbtn">Workspace</span>
+    </div>
+    <div class="board">
+<div class="card">
+  <h4>AI-онбординг · подбор шаблона</h4>
+  <div class="chat">
+    <div class="bot"><span class="meta">AI</span><br>Расскажите, чем занимается бизнес… Вопрос 1 из 6</div>
+    <div class="me">Автологистика. Возим авто из Европы и США в РФ и Грузию. 2 юрлица, ВЭД.</div>
+    <div class="bot">Шаблон «Автологистика · ВЭД»
+      <div class="stats">
+        <div><strong>11</strong>форм</div>
+        <div><strong>47</strong>представлений</div>
+        <div><strong>14</strong>отчётов</div>
+        <div><strong>28</strong>формул</div>
+        <div><strong>17</strong>правил</div>
+        <div><strong>9</strong>процессов</div>
+        <div><strong>3</strong>агента</div>
+        <div><strong>8</strong>шаблонов</div>
+      </div>
+    </div>
+  </div>
+  <div class="actions" style="margin-top:8px">
+    <span class="mbtn dark">Установить</span>
+    <span class="mbtn">Посмотреть внутри</span>
+    <span class="mbtn">Другой шаблон</span>
+  </div>
+</div></div>
+  </div>
+</div></div></div>
+  </div>
+</section>
+<section class="on-field" id="how">
+  <div class="wrap">
+    <p class="eyebrow">Как работает</p>
+<h2>Дальше вы просто пользуетесь Ritu. Бизнес структурирован — за вас.</h2>
+<div class="cycle" aria-label="Цикл">
+  <span>Загрузил</span><span aria-hidden="true">→</span>
+  <span>Увидел</span><span aria-hidden="true">→</span>
+  <span>Спросил</span><span aria-hidden="true">→</span>
+  <span>Управляешь</span><span aria-hidden="true">⟲</span>
+</div>
+<p class="intro">Один цикл · один сервис</p>
+<div class="price-bar"><p>Ritu <b>от $79/мес</b> + 1 человек в команде вместо 4-х — экономия <b>$3–9k/мес</b></p></div>
+    <div class="switch" data-switch>
+  <div class="switch-list" role="tablist" aria-label="Четыре шага"><button class="tab" type="button" role="tab" id="tab-01" aria-controls="panel-01" aria-selected="true" tabindex="0">
+  <span class="k">01</span><strong>Загрузил</strong><small>Откуда угодно, по полям</small></button><button class="tab" type="button" role="tab" id="tab-02" aria-controls="panel-02" aria-selected="false" tabindex="-1">
+  <span class="k">02</span><strong>Увидел</strong><small>Доска и виды одной таблицы</small></button><button class="tab" type="button" role="tab" id="tab-03" aria-controls="panel-03" aria-selected="false" tabindex="-1">
+  <span class="k">03</span><strong>Спросил</strong><small>Разбор маржи вашими данными</small></button><button class="tab" type="button" role="tab" id="tab-04" aria-controls="panel-04" aria-selected="false" tabindex="-1">
+  <span class="k">04</span><strong>Управляешь</strong><small>10 блоков конструктора</small></button></div>
+  <div><div class="panel" role="tabpanel" id="panel-01" aria-labelledby="tab-01">
+  <h3>Загрузил</h3><p>Данные входят в Ritu откуда угодно и раскладываются по полям автоматически.</p>
+<p class="meta">Под капотом — жизненный цикл данных</p>
+<div class="life"><span>Черновик</span><span>На проверке</span><span>В управ. учёте</span><span>В бухучёт</span><span>Архив</span></div>
+<p>AI помогает распознать и верно занести данные.</p>
+<ul class="ticks">
+  <li>Снимает со специалиста нагрузку — думать, куда что записать</li>
+  <li>Отделяет «сырые» данные для управленческого учёта от данных для бухгалтерии</li>
+  <li>Перепроверяет ошибки и ищет пропуски, чтобы всё было заполнено, а не забыто</li>
+</ul><div class="app-fit"><div class="app" aria-label="ritu.app · Загрузил">
+  <aside class="side">
+    <div class="brand"><span class="mark">М</span><span>Мой бизнес<br>Рабочее</span></div>
+    <div class="item on">Счета</div><div class="item">Документы</div><div class="item">Проекты</div><div class="item">Отчёты</div><div class="item">AI-чат</div><div class="item">Конструктор</div>
+    <div class="item">Сметы · скоро</div>
+    <div class="tag">МОИ МОДУЛИ</div>
+    <div class="item">Операции доска</div><div class="item">Расходы</div><div class="item">Доска бухгалтера</div><div class="item">Утро основателя</div>
+    <div class="item">+ Создать модуль</div>
+    <div class="item">Профиль</div>
+  </aside>
+  <div class="workspace">
+    <div class="top">
+      <span class="mbtn">Создать</span>
+      <span class="search">Найди или запиши…</span>
+      <span class="mbtn">скрепка</span>
+      <span class="mbtn">микрофон</span>
+      <span class="mbtn dark">→</span>
+      <span class="mbtn">Workspace</span>
+    </div>
+    <div class="board">
+<div class="card">
+  <h4>Настроить загрузку · 6 источников</h4>
+  <div class="tiles">
+    <div class="tile wash-a"><b>Банк-API</b><span>Bank of Georgia, 09:00</span><div class="onoff">ВКЛ</div></div>
+    <div class="tile wash-c"><b>Google Sheets</b><span>4 листа, 15 мин</span><div class="onoff">ВКЛ</div></div>
+    <div class="tile"><b>Email-парсер</b><span>письма и вложения</span><div class="onoff">ВКЛ</div></div>
+    <div class="tile wash-b"><b>Telegram</b><span>чат и файлы</span><div class="onoff">ВКЛ</div></div>
+    <div class="tile"><b>Webhook</b><span>любая система</span><div class="onoff">ВКЛ</div></div>
+    <div class="tile wash-d"><b>УПД · 1С</b><span>XML</span><div class="onoff">ВКЛ</div></div>
+  </div>
+  <p class="meta" style="margin-top:8px">Или прямо сейчас — введите в чате</p>
+  <div class="actions"><span class="mbtn">Голос</span><span class="mbtn">Текст</span><span class="mbtn">Фото</span><span class="mbtn">Файл</span></div>
+  <div class="search" style="margin-top:8px">аренда 300 долларов за май</div>
+</div></div>
+  </div>
+</div></div></div><div class="panel" role="tabpanel" id="panel-02" aria-labelledby="tab-02" hidden>
+  <h3>Увидел</h3><p>Доски и отчёты собирают цифры в картину. AI подсвечивает, что требует внимания, и объясняет почему.</p>
+<div class="note">✦ AI умеет: читать таблицу, строить отчёт, сравнивать периоды, строить прогноз, искать аномалии и объяснять, что произошло.</div>
+<p>Одна таблица — любой вид. Переключите вид ниже.</p><div class="app-fit"><div class="app" aria-label="ritu.app · Отчёты">
+  <aside class="side">
+    <div class="brand"><span class="mark">М</span><span>Мой бизнес<br>Рабочее</span></div>
+    <div class="item">Счета</div><div class="item">Документы</div><div class="item">Проекты</div><div class="item on">Отчёты</div><div class="item">AI-чат</div><div class="item">Конструктор</div>
+    <div class="item">Сметы · скоро</div>
+    <div class="tag">МОИ МОДУЛИ</div>
+    <div class="item">Операции доска</div><div class="item">Расходы</div><div class="item">Доска бухгалтера</div><div class="item">Утро основателя</div>
+    <div class="item">+ Создать модуль</div>
+    <div class="item">Профиль</div>
+  </aside>
+  <div class="workspace">
+    <div class="top">
+      <span class="mbtn">Создать</span>
+      <span class="search">Найди или запиши…</span>
+      <span class="mbtn">скрепка</span>
+      <span class="mbtn">микрофон</span>
+      <span class="mbtn dark">→</span>
+      <span class="mbtn">Workspace</span>
+    </div>
+    <div class="board">
+<p class="meta">Отчёты · Май 2026</p>
+<div class="wins">
+  <article class="win wash-a"><h4>Утро основателя</h4><p>AI-совет: запросить предоплату до отгрузки.</p></article>
+  <article class="win wash-c"><h4>Выручка · Май</h4><p class="meta">1.24M · +18%</p><p>маржа 38% · −3 п.п.</p><p>EBITDA 287k</p></article>
+  <article class="win wash-b"><h4>Дебиторка · старение</h4><p>Bravo 18k · Alpha 9k</p><p>Delta 7k · Lotus 4k</p><p class="ai-line">AI: Bravo — 72% старше 60 дней → звонок Маше</p></article>
+  <article class="win wash-d"><h4>Денежный поток · прогноз</h4><p>факт / прогноз</p><p class="meta">+12% · +22% · +3%</p></article>
+</div></div>
+  </div>
+</div></div><div class="card" data-views>
+  <h4>Операции · Сделки · 184 записи</h4>
+  <div class="actions" role="tablist" aria-label="Вид таблицы">
+    <button type="button" class="vtab" data-vtab="table" aria-selected="true">Таблица</button>
+    <button type="button" class="vtab" data-vtab="kanban" aria-selected="false">Канбан</button>
+    <button type="button" class="vtab" data-vtab="calendar" aria-selected="false">Календарь</button>
+    <button type="button" class="vtab" data-vtab="gallery" aria-selected="false">Галерея</button>
+    <button type="button" class="vtab" data-vtab="chart" aria-selected="false">Чарт</button>
+  </div>
+  <div data-vpanel="table">
+    <div class="vtable">
+      <div><b>Данил М.</b></div><div>В пути</div><div class="meta">3 сен</div>
+      <div><b>Семен И.</b></div><div>Погрузка</div><div class="meta">9 сен</div>
+      <div><b>Асхаб В.</b></div><div>В порту</div><div class="meta">16 сен</div>
+      <div><b>Даниил М.</b></div><div>В пути</div><div class="meta">24 сен</div>
+    </div>
+  </div>
+  <div data-vpanel="kanban" hidden>
+    <div class="kboard">
+      <div class="col"><b>В пути</b><p>Данил М. · 3 сен</p><p>Даниил М. · 24 сен</p></div>
+      <div class="col"><b>Погрузка</b><p>Семен И. · 9 сен</p></div>
+      <div class="col"><b>В порту</b><p>Асхаб В. · 16 сен</p></div>
+    </div>
+  </div>
+  <div data-vpanel="calendar" hidden>
+    <p class="meta">Сентябрь 2026 · со вторника</p>
+    <div class="cal">
+      <i>пн</i><i>вт</i><i>ср</i><i>чт</i><i>пт</i><i>сб</i><i>вс</i>
+      <i></i><i class="mark">1</i><i>2</i><i class="mark">3</i><i>4</i><i>5</i><i>6</i>
+      <i>7</i><i>8</i><i class="mark">9</i><i>10</i><i>11</i><i>12</i><i>13</i>
+      <i>14</i><i>15</i><i class="mark">16</i><i>17</i><i>18</i><i>19</i><i>20</i>
+      <i>21</i><i>22</i><i>23</i><i class="mark">24</i><i>25</i><i>26</i><i>27</i>
+      <i>28</i><i>29</i><i>30</i><i></i><i></i><i></i><i></i>
+    </div>
+  </div>
+  <div data-vpanel="gallery" hidden>
+    <div class="gallery">
+      <div class="gcard"><div class="car"></div>Данил М.<br>В пути</div>
+      <div class="gcard"><div class="car"></div>Семен И.<br>Погрузка</div>
+      <div class="gcard"><div class="car"></div>Асхаб В.<br>В порту</div>
+      <div class="gcard"><div class="car"></div>Даниил М.<br>В пути</div>
+    </div>
+  </div>
+  <div data-vpanel="chart" hidden>
+    <div class="chart">
+      <div class="hbar">Данил М.<span style="width:72%"></span></div>
+      <div class="hbar">Семен И.<span style="width:48%"></span></div>
+      <div class="hbar">Асхаб В.<span style="width:60%"></span></div>
+      <div class="hbar">Даниил М.<span style="width:36%"></span></div>
+    </div>
+  </div>
+  <p class="meta" style="margin-top:8px">Один клик — новый вид. Данные те же.</p>
+</div></div><div class="panel" role="tabpanel" id="panel-03" aria-labelledby="tab-03" hidden>
+  <h3>Спросил</h3><p>AI отвечает на живой вопрос — вашими данными, в контексте вашего бизнеса, с графиком и ссылками на отчёты.</p>
+<div class="note">✦ Контекст AI: все ваши таблицы, отчёты, правила, память о людях и контрагентах, роль того, кто спрашивает.</div>
+<ul class="ticks">
+  <li>объясняет, что произошло</li>
+  <li>показывает цифры и график</li>
+  <li>ссылается на отчёт или документ</li>
+  <li>предлагает следующее действие</li>
+</ul><div class="app-fit"><div class="app" aria-label="ritu.app · AI-чат">
+  <aside class="side">
+    <div class="brand"><span class="mark">М</span><span>Мой бизнес<br>Рабочее</span></div>
+    <div class="item">Счета</div><div class="item">Документы</div><div class="item">Проекты</div><div class="item">Отчёты</div><div class="item on">AI-чат</div><div class="item">Конструктор</div>
+    <div class="item">Сметы · скоро</div>
+    <div class="tag">МОИ МОДУЛИ</div>
+    <div class="item">Операции доска</div><div class="item">Расходы</div><div class="item">Доска бухгалтера</div><div class="item">Утро основателя</div>
+    <div class="item">+ Создать модуль</div>
+    <div class="item">Профиль</div>
+  </aside>
+  <div class="workspace">
+    <div class="top">
+      <span class="mbtn">Создать</span>
+      <span class="search">Найди или запиши…</span>
+      <span class="mbtn">скрепка</span>
+      <span class="mbtn">микрофон</span>
+      <span class="mbtn dark">→</span>
+      <span class="mbtn">Workspace</span>
+    </div>
+    <div class="board">
+<p class="meta">AI-чат · Разбор маржи</p>
+<div class="wins">
+  <article class="win">
+    <div class="chat">
+      <div class="me">Почему упала маржа?</div>
+      <div class="bot">38% против 41%. Три причины: аренда +18%, 2 клиента с низким чеком, комиссия +9%.
+        <div class="bars" aria-hidden="true"><i style="height:80%"></i><i style="height:74%"></i><i style="height:62%"></i><i style="height:58%"></i></div>
+        <div class="actions"><span class="mbtn">P&amp;L Май</span><span class="mbtn">Договор L-2024</span></div>
+      </div>
+      <div class="me">Что сделать с арендой?</div>
+      <div class="actions"><span class="mbtn dark">Пересмотреть договор</span><span class="mbtn">Сдвинуть предоплату</span><span class="mbtn">Спросить Машу</span></div>
+    </div>
+  </article>
+  <div>
+    <article class="win"><h4>P&amp;L Май · ссылка</h4><p class="meta">маржа 38% · −3 п.п.</p></article>
+    <article class="win"><h4>Контекст AI</h4><p>12 таблиц · 847 строк</p><p>5 отчётов · 8 правил</p><p>память · роль Основатель</p></article>
+    <article class="win"><h4>Недавние вопросы</h4><p>Почему упала маржа?</p><p>Что сделать с арендой?</p></article>
+  </div>
+</div></div>
+  </div>
+</div></div></div><div class="panel" role="tabpanel" id="panel-04" aria-labelledby="tab-04" hidden>
+  <h3>Управляешь</h3><p>Логика бизнеса собирается из блоков. Пишете словами — AI превращает это в настройку. Меняете — со следующего дня всё работает по-новому.</p>
+<div class="note">✦ 10 блоков вместо кода. Собираете как конструктор. Без разработчиков.</div>
+<ul class="ticks">
+  <li>настраиваете сами или просите AI</li>
+  <li>видите, что получилось, и пробуете</li>
+  <li>меняете и запускаете — всё работает</li>
+</ul><div class="app-fit"><div class="app" aria-label="ritu.app · Конструктор">
+  <aside class="side">
+    <div class="brand"><span class="mark">М</span><span>Мой бизнес<br>Рабочее</span></div>
+    <div class="item">Счета</div><div class="item">Документы</div><div class="item">Проекты</div><div class="item">Отчёты</div><div class="item">AI-чат</div><div class="item on">Конструктор</div>
+    <div class="item">Сметы · скоро</div>
+    <div class="tag">МОИ МОДУЛИ</div>
+    <div class="item">Операции доска</div><div class="item">Расходы</div><div class="item">Доска бухгалтера</div><div class="item">Утро основателя</div>
+    <div class="item">+ Создать модуль</div>
+    <div class="item">Профиль</div>
+  </aside>
+  <div class="workspace">
+    <div class="top">
+      <span class="mbtn">Создать</span>
+      <span class="search">Найди или запиши…</span>
+      <span class="mbtn">скрепка</span>
+      <span class="mbtn">микрофон</span>
+      <span class="mbtn dark">→</span>
+      <span class="mbtn">Workspace</span>
+    </div>
+    <div class="board">
+<p class="meta">Конструктор · 10 блоков логики</p>
+<div class="blocks">
+  <article class="block"><b>01 Документов</b><span>5 типов: Смета, Счёт, Акт, УПД, Договор</span></article>
+  <article class="block"><b>02 Отчётов</b><span>7 типов: ДДС, P&amp;L, Баланс, Проект, Продукт, ABC, Обор.</span></article>
+  <article class="block"><b>03 Формулы</b><span>Считают поля. Меняете формулу — цифра на следующий день другая.</span></article>
+  <article class="block"><b>04 Правила</b><span>Проверки и развилки без кода.</span></article>
+  <article class="block"><b>05 Автоматизация</b><span class="flow">Банк → AI → Акт / ДДС</span></article>
+  <article class="block"><b>06 Скилы · агенты</b><span>Кто что умеет делать с записью.</span></article>
+  <article class="block"><b>07 Память</b><span>Люди, контрагенты, договорённости.</span></article>
+  <article class="block"><b>08 Кабинеты</b><span>Свой вход у роли.</span></article>
+  <article class="block"><b>09 Права RBAC</b><span>Кто видит счета, акты и свои документы.</span></article>
+  <article class="block"><b>10 Шаблоны</b><span>Доски 24 · Документы 12 · Ниши 6 · Представления 9</span></article>
+</div></div>
+  </div>
+</div></div></div></div>
+</div>
+  </div>
+</section>
+<section class="solid" id="faq">
+  <div class="wrap">
+    <p class="eyebrow">Вопросы</p>
+    <h2>Частые вопросы</h2>
+    <div class="faq">
+      <details class="faq-item" open>
+        <summary>Сколько стоит Ritu?</summary>
+        <p>От $79 в месяц за компанию. Это меньше, чем стоят внедренцы, команда на ручном учёте и 7+ отдельных сервисов.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Сколько времени занимает запуск?</summary>
+        <p>AI-онбординг задаёт 5–7 вопросов о бизнесе и подбирает шаблон под вашу нишу. Через 20 минут бизнес уже работает в Ritu.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Нужен программист или внедренец?</summary>
+        <p>Нет. Логика собирается из 10 блоков конструктора. Вы описываете словами, что нужно, — AI превращает это в настройку.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Откуда Ritu берёт данные?</summary>
+        <p>Из банка по API, Google Sheets и Excel, 1С (УПД, XML), почты, Telegram и любой системы через webhook. А ещё из чата — голосом, текстом, фото чека или файлом.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Кто видит данные компании?</summary>
+        <p>У каждой роли свой кабинет и свои права: основатель видит всё, финдиректор — финансы, бухгалтер — счета и акты, клиент — только свои документы.</p>
+      </details>
+    </div>
+  </div>
+</section><section class="solid" id="lead">
+  <div class="wrap lead-grid">
+    <div>
+      <p class="eyebrow">Заявка</p>
+      <h2>Покажем Ritu на вашем бизнесе</h2>
+      <p class="lede">Оставьте контакты — свяжемся, зададим пару вопросов о бизнесе и покажем, как Ritu ляжет на ваши процессы.</p>
+      <p class="price">от $79/мес</p>
+    </div>
+    <form id="lead-form" class="sheet" action="mailto:info@my-strategia.com" method="post" enctype="text/plain" novalidate>
+      <div class="form-grid">
+        <label><span>Имя*</span><input name="Имя" autocomplete="name" required><span class="err"></span></label>
+        <label><span>Компания</span><input name="Компания" autocomplete="organization"><span class="err"></span></label>
+        <label class="full"><span>Телефон, email или Telegram*</span><input name="Контакт" autocomplete="email" required><span class="err"></span></label>
+        <label class="full"><span>Чем занимается бизнес</span><textarea name="Бизнес" placeholder="Например: автологистика, 2 юрлица, ВЭД"></textarea></label>
+        <label class="check full"><input type="checkbox" name="Согласие" required><span>Нажимая кнопку, вы соглашаетесь на обработку персональных данных согласно политике конфиденциальности.</span><span class="err"></span></label>
+      </div>
+      <div class="actions" style="margin-top:12px"><button class="btn" type="submit">Оставить заявку</button></div>
+      <p id="form-status" role="status"></p>
+    </form>
+  </div>
+</section></main>
+<footer id="contacts">
+  <div class="wrap foot">
+    <div>
+      <h2>Ritu</h2>
+      <p>Операционная платформа для бизнеса. Продукт компании MY STRATEGY DOO.</p>
+      <p class="price">от $79/мес</p>
+    </div>
+    <div>
+      <p class="eyebrow">Разделы</p>
+      <a href="#problem">Проблема</a>
+      <a href="#solution">Решение</a>
+      <a href="#how">Как работает</a>
+      <a href="#faq">Вопросы</a>
+    </div>
+    <div>
+      <p class="eyebrow">Контакты</p>
+      <p><a href="tel:+38268798368">+382 68 798 368</a></p>
+      <p><a href="mailto:info@my-strategia.com">info@my-strategia.com</a></p>
+      <p>Dositejeva br. 18, 85310 Budva, Crna Gora</p>
+    </div>
+    <div>
+      <p class="eyebrow">Реквизиты</p>
+      <dl>
+        <dt>Компания</dt><dd>MY STRATEGY DOO</dd>
+        <dt>Форма</dt><dd>Društvo sa ograničenom odgovornošću</dd>
+        <dt>Адрес</dt><dd>Dositejeva br. 18, 85310 Budva</dd>
+        <dt>PIB</dt><dd>03493024</dd>
+        <dt>Рег. номер</dt><dd>5-1082719/002</dd>
+        <dt>Деятельность</dt><dd>6201 — Kompjutersko programiranje</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="legal"><span>© 2026 MY STRATEGY DOO</span><span><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></span></div>
+</footer>
+<script>
+(function () {
+  var header = document.querySelector(".site-header");
+  var menu = document.getElementById("menu");
+  var nav = document.getElementById("nav");
+  var menuLabel = document.getElementById("menu-label");
+  function setMenu(open) {
+    if (!menu || !nav) return;
+    nav.classList.toggle("is-open", open);
+    menu.setAttribute("aria-expanded", open ? "true" : "false");
+    if (menuLabel) menuLabel.textContent = open ? t("Закрыть") : t("Меню");
+  }
+  if (menu && nav) {
+    menu.addEventListener("click", function () { setMenu(menu.getAttribute("aria-expanded") !== "true"); });
+    nav.addEventListener("click", function (event) { if (event.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape") setMenu(false); });
+  }
+  function onScroll() { if (header) header.classList.toggle("is-scrolled", window.scrollY > 8); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        seen.unobserve(entry.target);
+      });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("main section").forEach(function (section) { seen.observe(section); });
+    function revealPassed() {
+      document.querySelectorAll("main section:not(.is-in)").forEach(function (section) {
+        if (section.getBoundingClientRect().bottom < 64) section.classList.add("is-in");
+      });
+    }
+    window.addEventListener("scroll", revealPassed, { passive: true });
+    window.addEventListener("hashchange", revealPassed);
+    revealPassed();
+  }
+  document.querySelectorAll("[data-switch]").forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function panelOf(tab) { return document.getElementById(tab.getAttribute("aria-controls")); }
+    function activate(tab) {
+      var nextPanel = panelOf(tab);
+      var current = null;
+      tabs.forEach(function (item) {
+        if (item.getAttribute("aria-selected") === "true") current = panelOf(item);
+        var on = item === tab;
+        item.setAttribute("aria-selected", on ? "true" : "false");
+        item.tabIndex = on ? 0 : -1;
+      });
+      if (!nextPanel) return;
+      if (reduceMotion || !current || current === nextPanel) {
+        tabs.forEach(function (item) {
+          var panel = panelOf(item);
+          if (panel) panel.hidden = panel !== nextPanel;
+        });
+        return;
+      }
+      root.querySelectorAll(".panel.is-leaving").forEach(function (panel) {
+        panel.hidden = true;
+        panel.classList.remove("is-leaving");
+      });
+      current.classList.remove("is-entering");
+      current.classList.add("is-leaving");
+      nextPanel.hidden = false;
+      nextPanel.classList.remove("is-leaving");
+      nextPanel.classList.remove("is-entering");
+      void nextPanel.offsetWidth;
+      nextPanel.classList.add("is-entering");
+      var token = {};
+      current._leave = token;
+      var finish = function () {
+        if (current._leave !== token) return;
+        current._leave = null;
+        current.hidden = true;
+        current.classList.remove("is-leaving");
+      };
+      current.addEventListener("animationend", finish);
+      window.setTimeout(finish, 500);
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { activate(tab); });
+      tab.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+        if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+        if (event.key === "Home") next = tabs[0];
+        if (event.key === "End") next = tabs[tabs.length - 1];
+        if (next) { event.preventDefault(); activate(next); next.focus(); }
+      });
+    });
+  });
+  document.querySelectorAll("[data-views]").forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-vtab]"));
+    function show(name) {
+      tabs.forEach(function (tab) {
+        var on = tab.getAttribute("data-vtab") === name;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      root.querySelectorAll("[data-vpanel]").forEach(function (panel) {
+        panel.hidden = panel.getAttribute("data-vpanel") !== name;
+      });
+    }
+    tabs.forEach(function (tab) { tab.addEventListener("click", function () { show(tab.getAttribute("data-vtab")); }); });
+  });
+  var DICT = {"ru":{"$3–9k/мес":"$3–9k/мес","+ 1 человек в команде вместо 4-х — экономия":"+ 1 человек в команде вместо 4-х — экономия","+ Создать модуль":"+ Создать модуль","01 Документов":"01 Документов","02 Отчётов":"02 Отчётов","03 Формулы":"03 Формулы","04 Правила":"04 Правила","05 Автоматизация":"05 Автоматизация","06 Скилы · агенты":"06 Скилы · агенты","07 Память":"07 Память","08 Кабинеты":"08 Кабинеты","09 Права RBAC":"09 Права RBAC","1 человек":"1 человек","10 Шаблоны":"10 Шаблоны","10 блоков конструктора":"10 блоков конструктора","12 таблиц · 847 строк":"12 таблиц · 847 строк","16 сен":"16 сен","1С":"1С","1С · Excel · Google Sheets · Банк-клиент · CRM · Trello · Zoom · Dropbox…":"1С · Excel · Google Sheets · Банк-клиент · CRM · Trello · Zoom · Dropbox…","20 минут":"20 минут","24 сен":"24 сен","2–7 мес":"2–7 мес","3 сен":"3 сен","38% против 41%. Три причины: аренда +18%, 2 клиента с низким чеком, комиссия +9%.":"38% против 41%. Три причины: аренда +18%, 2 клиента с низким чеком, комиссия +9%.","4 листа, 15 мин":"4 листа, 15 мин","4 требуют решения · ~17 мин":"4 требуют решения · ~17 мин","5 отчётов · 8 правил":"5 отчётов · 8 правил","5 типов: Смета, Счёт, Акт, УПД, Договор":"5 типов: Смета, Счёт, Акт, УПД, Договор","50 лар · интернет":"50 лар · интернет","5–6 человек":"5–6 человек","5–6 человек: 2 финансиста · 1 бухгалтер · 1 сметчик · 1 экономист · 1 на вводе данных. Долгий подбор, много ошибок.":"5–6 человек: 2 финансиста · 1 бухгалтер · 1 сметчик · 1 экономист · 1 на вводе данных. Долгий подбор, много ошибок.","5–7 развёрнутых вопросов о бизнесе — AI определяет нишу и структуру.":"5–7 развёрнутых вопросов о бизнесе — AI определяет нишу и структуру.","7 типов: ДДС, P&L, Баланс, Проект, Продукт, ABC, Обор.":"7 типов: ДДС, P&L, Баланс, Проект, Продукт, ABC, Обор.","7+ подписок + потери на переключении":"7+ подписок + потери на переключении","9 сен":"9 сен","91% · AI сшил 12":"91% · AI сшил 12","AI · ТЕЛЕФОН":"AI · ТЕЛЕФОН","AI отвечает на живой вопрос — вашими данными, в контексте вашего бизнеса, с графиком и ссылками на отчёты.":"AI отвечает на живой вопрос — вашими данными, в контексте вашего бизнеса, с графиком и ссылками на отчёты.","AI помогает распознать и верно занести данные.":"AI помогает распознать и верно занести данные.","AI-онбординг · подбор шаблона":"AI-онбординг · подбор шаблона","AI-онбординг задаёт 5–7 вопросов о бизнесе и подбирает шаблон под вашу нишу. Через 20 минут бизнес уже работает в Ritu.":"AI-онбординг задаёт 5–7 вопросов о бизнесе и подбирает шаблон под вашу нишу. Через 20 минут бизнес уже работает в Ritu.","AI-онбординг.":"AI-онбординг.","AI-совет: запросить предоплату до отгрузки.":"AI-совет: запросить предоплату до отгрузки.","AI-чат":"AI-чат","AI-чат · Разбор маржи":"AI-чат · Разбор маржи","AI: Bravo — 72% старше 60 дней → звонок Маше":"AI: Bravo — 72% старше 60 дней → звонок Маше","Bravo +38k, просрочен 3 дня":"Bravo +38k, просрочен 3 дня","Email-парсер":"Email-парсер","P&L Май":"P&L Май","P&L Май · ссылка":"P&L Май · ссылка","Ritu заменяет команду внедренцев умным AI внутри и шаблонами — готовыми связками из живых элементов нашего конструктора. Вы просто выбираете нужный.":"Ritu заменяет команду внедренцев умным AI внутри и шаблонами — готовыми связками из живых элементов нашего конструктора. Вы просто выбираете нужный.","Ritu создаёт виртуального сотрудника, который структурирует, автоматизирует и визуализирует нужные вещи.":"Ritu создаёт виртуального сотрудника, который структурирует, автоматизирует и визуализирует нужные вещи.","ritu.app · AI-онбординг":"ritu.app · AI-онбординг","ritu.app · AI-чат":"ritu.app · AI-чат","ritu.app · Загрузил":"ritu.app · Загрузил","ritu.app · Конструктор":"ritu.app · Конструктор","ritu.app · Отчёты":"ritu.app · Отчёты","ritu.app · Утро основателя":"ritu.app · Утро основателя","А не нужно внедрять силами команды из 5–6 человек и тратить месяцы.":"А не нужно внедрять силами команды из 5–6 человек и тратить месяцы.","Автологистика. Возим авто из Европы и США в РФ и Грузию. 2 юрлица, ВЭД.":"Автологистика. Возим авто из Европы и США в РФ и Грузию. 2 юрлица, ВЭД.","Адрес":"Адрес","Аренда 300 лар":"Аренда 300 лар","Архив":"Архив","Асхаб В.":"Асхаб В.","Асхаб В. · 16 сен":"Асхаб В. · 16 сен","Банк → AI → Акт / ДДС":"Банк → AI → Акт / ДДС","Банк-API":"Банк-API","В бухучёт":"В бухучёт","В порту":"В порту","В пути":"В пути","В управ. учёте":"В управ. учёте","ВКЛ":"ВКЛ","Вид таблицы":"Вид таблицы","Внедрение":"Внедрение","Внедренцы":"Внедренцы","Вопросы":"Вопросы","Выручка · Май":"Выручка · Май","Выручка по неделям":"Выручка по неделям","Галерея":"Галерея","Голос":"Голос","Дальше вы просто пользуетесь Ritu. Бизнес структурирован — за вас.":"Дальше вы просто пользуетесь Ritu. Бизнес структурирован — за вас.","Даниил М.":"Даниил М.","Даниил М. · 24 сен":"Даниил М. · 24 сен","Данил М.":"Данил М.","Данил М. · 3 сен":"Данил М. · 3 сен","Данные входят в Ritu откуда угодно и раскладываются по полям автоматически.":"Данные входят в Ritu откуда угодно и раскладываются по полям автоматически.","Дебиторка · старение":"Дебиторка · старение","Денежный поток · прогноз":"Денежный поток · прогноз","Деятельность":"Деятельность","Договор L-2024":"Договор L-2024","Документы":"Документы","Доска бухгалтера":"Доска бухгалтера","Доска и виды одной таблицы":"Доска и виды одной таблицы","Доски 24 · Документы 12 · Ниши 6 · Представления 9":"Доски 24 · Документы 12 · Ниши 6 · Представления 9","Доски и отчёты собирают цифры в картину. AI подсвечивает, что требует внимания, и объясняет почему.":"Доски и отчёты собирают цифры в картину. AI подсвечивает, что требует внимания, и объясняет почему.","Доход 100 дол":"Доход 100 дол","Другой шаблон":"Другой шаблон","Загружает данные из":"Загружает данные из","Загрузил":"Загрузил","Заявка":"Заявка","Из банка по API, Google Sheets и Excel, 1С (УПД, XML), почты, Telegram и любой системы через webhook. А ещё из чата — голосом, текстом, фото чека или файлом.":"Из банка по API, Google Sheets и Excel, 1С (УПД, XML), почты, Telegram и любой системы через webhook. А ещё из чата — голосом, текстом, фото чека или файлом.","Или прямо сейчас — введите в чате":"Или прямо сейчас — введите в чате","Имя*":"Имя*","Итого · чтобы собственник видел цифры":"Итого · чтобы собственник видел цифры","К содержанию":"К содержанию","Как работает":"Как работает","Как это работает":"Как это работает","Календарь":"Календарь","Канбан":"Канбан","Команда":"Команда","Команда на учёте":"Команда на учёте","Компания":"Компания","Конструктор":"Конструктор","Конструктор · 10 блоков логики":"Конструктор · 10 блоков логики","Конструктор виртуальных сотрудников":"Конструктор виртуальных сотрудников","Конструктор виртуальных сотрудников для бизнеса":"Конструктор виртуальных сотрудников для бизнеса","Контакты":"Контакты","Контекст AI":"Контекст AI","Кто видит данные компании?":"Кто видит данные компании?","Кто видит счета, акты и свои документы.":"Кто видит счета, акты и свои документы.","Кто что умеет делать с записью.":"Кто что умеет делать с записью.","Логика бизнеса собирается из блоков. Пишете словами — AI превращает это в настройку. Меняете — со следующего дня всё работает по-новому.":"Логика бизнеса собирается из блоков. Пишете словами — AI превращает это в настройку. Меняете — со следующего дня всё работает по-новому.","Люди, контрагенты, договорённости.":"Люди, контрагенты, договорённости.","М":"М","МОИ МОДУЛИ":"МОИ МОДУЛИ","Маша ждёт решение":"Маша ждёт решение","Меню":"Меню","Мой бизнес":"Мой бизнес","На проверке":"На проверке","Набор форм, представлений, отчётов, правил, процессов, агентов и документов, собранный из живого конструктора под нишу.":"Набор форм, представлений, отчётов, правил, процессов, агентов и документов, собранный из живого конструктора под нишу.","Нажимая кнопку, вы соглашаетесь на обработку персональных данных согласно политике конфиденциальности.":"Нажимая кнопку, вы соглашаетесь на обработку персональных данных согласно политике конфиденциальности.","Найди или запиши…":"Найди или запиши…","Например: автологистика, 2 юрлица, ВЭД":"Например: автологистика, 2 юрлица, ВЭД","Настроить загрузку · 6 источников":"Настроить загрузку · 6 источников","Недавние вопросы":"Недавние вопросы","Нет. Логика собирается из 10 блоков конструктора. Вы описываете словами, что нужно, — AI превращает это в настройку.":"Нет. Логика собирается из 10 блоков конструктора. Вы описываете словами, что нужно, — AI превращает это в настройку.","Нужен программист или внедренец?":"Нужен программист или внедренец?","Один клик — новый вид. Данные те же.":"Один клик — новый вид. Данные те же.","Один цикл · один сервис":"Один цикл · один сервис","Одна таблица — любой вид. Переключите вид ниже.":"Одна таблица — любой вид. Переключите вид ниже.","Операции · Сделки · 184 записи":"Операции · Сделки · 184 записи","Операции доска":"Операции доска","Операционная платформа для бизнеса. Продукт компании MY STRATEGY DOO.":"Операционная платформа для бизнеса. Продукт компании MY STRATEGY DOO.","Оставить заявку":"Оставить заявку","Оставьте контакты — свяжемся, зададим пару вопросов о бизнесе и покажем, как Ritu ляжет на ваши процессы.":"Оставьте контакты — свяжемся, зададим пару вопросов о бизнесе и покажем, как Ritu ляжет на ваши процессы.","От $79 в месяц за компанию. Это меньше, чем стоят внедренцы, команда на ручном учёте и 7+ отдельных сервисов.":"От $79 в месяц за компанию. Это меньше, чем стоят внедренцы, команда на ручном учёте и 7+ отдельных сервисов.","Отделяет «сырые» данные для управленческого учёта от данных для бухгалтерии":"Отделяет «сырые» данные для управленческого учёта от данных для бухгалтерии","Откуда Ritu берёт данные?":"Откуда Ritu берёт данные?","Откуда угодно, по полям":"Откуда угодно, по полям","Отток −12 · Расходы −5%":"Отток −12 · Расходы −5%","Отчёты":"Отчёты","Отчёты · Май 2026":"Отчёты · Май 2026","Перепроверяет ошибки и ищет пропуски, чтобы всё было заполнено, а не забыто":"Перепроверяет ошибки и ищет пропуски, чтобы всё было заполнено, а не забыто","Пересмотреть договор":"Пересмотреть договор","Погрузка":"Погрузка","Под капотом — жизненный цикл данных":"Под капотом — жизненный цикл данных","Покажем Ritu на вашем бизнесе":"Покажем Ritu на вашем бизнесе","Политика конфиденциальности":"Политика конфиденциальности","Посмотреть внутри":"Посмотреть внутри","Почему упала маржа?":"Почему упала маржа?","Прибыль +247k":"Прибыль +247k","Проблема":"Проблема","Проверки и развилки без кода.":"Проверки и развилки без кода.","Прогноз июнь–авг":"Прогноз июнь–авг","Проекты":"Проекты","Профиль":"Профиль","Рабочее":"Рабочее","Разбор маржи вашими данными":"Разбор маржи вашими данными","Разделы":"Разделы","Разные сервисы":"Разные сервисы","Расскажите, чем занимается бизнес… Вопрос 1 из 6":"Расскажите, чем занимается бизнес… Вопрос 1 из 6","Расходы":"Расходы","Расходы на систему":"Расходы на систему","Рег. номер":"Рег. номер","Регламент выгрузки":"Регламент выгрузки","Результат.":"Результат.","Реквизиты":"Реквизиты","Решение":"Решение","Сверка ДДС · май":"Сверка ДДС · май","Свой вход у роли.":"Свой вход у роли.","Сдвинуть предоплату":"Сдвинуть предоплату","Семен И.":"Семен И.","Семен И. · 9 сен":"Семен И. · 9 сен","Сентябрь 2026 · со вторника":"Сентябрь 2026 · со вторника","Сколько времени занимает запуск?":"Сколько времени занимает запуск?","Сколько стоит Ritu?":"Сколько стоит Ritu?","Сметы · скоро":"Сметы · скоро","Снимает со специалиста нагрузку — думать, куда что записать":"Снимает со специалиста нагрузку — думать, куда что записать","Создать":"Создать","Спросил":"Спросил","Спросить Машу":"Спросить Машу","Структурируют учёт под бизнес. Поддерживают, переделывают при изменениях.":"Структурируют учёт под бизнес. Поддерживают, переделывают при изменениях.","Счета":"Счета","Считают поля. Меняете формулу — цифра на следующий день другая.":"Считают поля. Меняете формулу — цифра на следующий день другая.","Таблица":"Таблица","Текст":"Текст","Телефон, AI-помощник":"Телефон, AI-помощник","Телефон, email или Telegram*":"Телефон, email или Telegram*","У каждой роли свой кабинет и свои права: основатель видит всё, финдиректор — финансы, бухгалтер — счета и акты, клиент — только свои документы.":"У каждой роли свой кабинет и свои права: основатель видит всё, финдиректор — финансы, бухгалтер — счета и акты, клиент — только свои документы.","УПД":"УПД","УПД · 1С":"УПД · 1С","Увидел":"Увидел","Управляешь":"Управляешь","Условия использования":"Условия использования","Установить":"Установить","Утро основателя":"Утро основателя","Файл":"Файл","Форма":"Форма","Фото":"Фото","Фото чека":"Фото чека","Цена +10%":"Цена +10%","Цикл":"Цикл","Чарт":"Чарт","Частые вопросы":"Частые вопросы","Чем занимается бизнес":"Чем занимается бизнес","Через 20 минут бизнес работает в Ritu. Без разработчиков и внедренцев.":"Через 20 минут бизнес работает в Ritu. Без разработчиков и внедренцев.","Черновик":"Черновик","Четыре шага":"Четыре шага","Что сделать с арендой?":"Что сделать с арендой?","Чтобы бизнес работал структурно, владелец тратит внимание, деньги и время не на бизнес — а на то, чтобы его структурировать и поддерживать, где":"Чтобы бизнес работал структурно, владелец тратит внимание, деньги и время не на бизнес — а на то, чтобы его структурировать и поддерживать, где","Шаблон «Автологистика · ВЭД»":"Шаблон «Автологистика · ВЭД»","Шаблоны.":"Шаблоны.","Язык":"Язык","агента":"агента","аренда 300 долларов за май":"аренда 300 долларов за май","в месяц на систему":"в месяц на систему","видите, что получилось, и пробуете":"видите, что получилось, и пробуете","вс":"вс","вт":"вт","зарплат на 5–6 человек":"зарплат на 5–6 человек","любая система":"любая система","маржа 38% · −3 п.п.":"маржа 38% · −3 п.п.","меняете и запускаете — всё работает":"меняете и запускаете — всё работает","микрофон":"микрофон","на внедрение и поддержку":"на внедрение и поддержку","на внедрение и согласование":"на внедрение и согласование","настраиваете сами или просите AI":"настраиваете сами или просите AI","объясняет, что произошло":"объясняет, что произошло","от $79/мес":"от $79/мес","отчётов":"отчётов","память · роль Основатель":"память · роль Основатель","письма и вложения":"письма и вложения","пн":"пн","показывает цифры и график":"показывает цифры и график","правил":"правил","предлагает следующее действие":"предлагает следующее действие","представлений":"представлений","процессов":"процессов","пт":"пт","разных сервисов":"разных сервисов","сб":"сб","скрепка":"скрепка","ср":"ср","ссылается на отчёт или документ":"ссылается на отчёт или документ","факт / прогноз":"факт / прогноз","форм":"форм","формул":"формул","чат и файлы":"чат и файлы","человек в команде":"человек в команде","чт":"чт","шаблонов":"шаблонов","шаблоны под ниши":"шаблоны под ниши","− $1–5k / мес":"− $1–5k / мес","− $2–4k / мес":"− $2–4k / мес","− $300 / мес":"− $300 / мес","✦ 10 блоков вместо кода. Собираете как конструктор. Без разработчиков.":"✦ 10 блоков вместо кода. Собираете как конструктор. Без разработчиков.","✦ AI умеет: читать таблицу, строить отчёт, сравнивать периоды, строить прогноз, искать аномалии и объяснять, что произошло.":"✦ AI умеет: читать таблицу, строить отчёт, сравнивать периоды, строить прогноз, искать аномалии и объяснять, что произошло.","✦ Записал 3 операции":"✦ Записал 3 операции","✦ Контекст AI: все ваши таблицы, отчёты, правила, память о людях и контрагентах, роль того, кто спрашивает.":"✦ Контекст AI: все ваши таблицы, отчёты, правила, память о людях и контрагентах, роль того, кто спрашивает.","Закрыть":"Закрыть","Заполните поле":"Заполните поле","Откроется почтовая программа с готовым письмом — отправьте его, и заявка придёт к нам.":"Откроется почтовая программа с готовым письмом — отправьте его, и заявка придёт к нам.","Ritu — заявка":"Ritu — заявка","Ritu · конструктор виртуальных сотрудников":"Ritu · конструктор виртуальных сотрудников"},"en":{"$3–9k/мес":"$3–9k/mo","+ 1 человек в команде вместо 4-х — экономия":"+ 1 person on the team instead of 4 — savings","+ Создать модуль":"+ Create a module","01 Документов":"01 Documents","02 Отчётов":"02 Reports","03 Формулы":"03 Formulas","04 Правила":"04 Rules","05 Автоматизация":"05 Automation","06 Скилы · агенты":"06 Skills · agents","07 Память":"07 Memory","08 Кабинеты":"08 Cabinets","09 Права RBAC":"09 RBAC rights","1 человек":"1 person","10 Шаблоны":"10 Templates","10 блоков конструктора":"10 constructor blocks","12 таблиц · 847 строк":"12 tables · 847 rows","16 сен":"16 Sep","1С":"1C","1С · Excel · Google Sheets · Банк-клиент · CRM · Trello · Zoom · Dropbox…":"1C · Excel · Google Sheets · Bank client · CRM · Trello · Zoom · Dropbox…","20 минут":"20 minutes","24 сен":"24 Sep","2–7 мес":"2–7 mo","3 сен":"3 Sep","38% против 41%. Три причины: аренда +18%, 2 клиента с низким чеком, комиссия +9%.":"38% versus 41%. Three reasons: rent +18%, 2 clients with a low ticket, commission +9%.","4 листа, 15 мин":"4 sheets, 15 min","4 требуют решения · ~17 мин":"4 need a decision · ~17 min","5 отчётов · 8 правил":"5 reports · 8 rules","5 типов: Смета, Счёт, Акт, УПД, Договор":"5 types: Estimate, Invoice, Act, UPD, Contract","50 лар · интернет":"50 lari · internet","5–6 человек":"5–6 people","5–6 человек: 2 финансиста · 1 бухгалтер · 1 сметчик · 1 экономист · 1 на вводе данных. Долгий подбор, много ошибок.":"5–6 people: 2 finance staff · 1 accountant · 1 estimator · 1 economist · 1 on data entry. Slow hiring, many errors.","5–7 развёрнутых вопросов о бизнесе — AI определяет нишу и структуру.":"5–7 detailed questions about the business — AI determines the niche and the structure.","7 типов: ДДС, P&L, Баланс, Проект, Продукт, ABC, Обор.":"7 types: Cash flow, P&L, Balance, Project, Product, ABC, Turnover","7+ подписок + потери на переключении":"7+ subscriptions + the cost of switching","9 сен":"9 Sep","91% · AI сшил 12":"91% · AI matched 12","AI · ТЕЛЕФОН":"AI · PHONE","AI отвечает на живой вопрос — вашими данными, в контексте вашего бизнеса, с графиком и ссылками на отчёты.":"AI answers a real question — with your data, in the context of your business, with a chart and links to reports.","AI помогает распознать и верно занести данные.":"AI helps recognize the data and file it correctly.","AI-онбординг · подбор шаблона":"AI onboarding · picking a template","AI-онбординг задаёт 5–7 вопросов о бизнесе и подбирает шаблон под вашу нишу. Через 20 минут бизнес уже работает в Ritu.":"AI onboarding asks 5–7 questions about the business and picks a template for your niche. In 20 minutes the business is already running in Ritu.","AI-онбординг.":"AI onboarding.","AI-совет: запросить предоплату до отгрузки.":"AI advice: ask for prepayment before shipment.","AI-чат":"AI chat","AI-чат · Разбор маржи":"AI chat · Margin review","AI: Bravo — 72% старше 60 дней → звонок Маше":"AI: Bravo — 72% older than 60 days → call Masha","Bravo +38k, просрочен 3 дня":"Bravo +38k, 3 days overdue","Email-парсер":"Email parser","P&L Май":"P&L May","P&L Май · ссылка":"P&L May · link","Ritu заменяет команду внедренцев умным AI внутри и шаблонами — готовыми связками из живых элементов нашего конструктора. Вы просто выбираете нужный.":"Ritu replaces an implementation team with AI inside and with templates — ready bundles of live blocks from our constructor. You just pick the one you need.","Ritu создаёт виртуального сотрудника, который структурирует, автоматизирует и визуализирует нужные вещи.":"Ritu creates a virtual employee that structures, automates, and visualizes what you need.","ritu.app · AI-онбординг":"ritu.app · AI onboarding","ritu.app · AI-чат":"ritu.app · AI chat","ritu.app · Загрузил":"ritu.app · Loaded","ritu.app · Конструктор":"ritu.app · Constructor","ritu.app · Отчёты":"ritu.app · Reports","ritu.app · Утро основателя":"ritu.app · Founder's morning","А не нужно внедрять силами команды из 5–6 человек и тратить месяцы.":"You don't have to implement it with a team of 5–6, or spend months on it.","Автологистика. Возим авто из Европы и США в РФ и Грузию. 2 юрлица, ВЭД.":"Car logistics. We ship cars from Europe and the US to Russia and Georgia. 2 legal entities, foreign trade.","Адрес":"Address","Аренда 300 лар":"Rent 300 lari","Архив":"Archive","Асхаб В.":"Askhab V.","Асхаб В. · 16 сен":"Askhab V. · 16 Sep","Банк → AI → Акт / ДДС":"Bank → AI → Act / Cash flow","Банк-API":"Bank API","В бухучёт":"In the accounting books","В порту":"At the port","В пути":"In transit","В управ. учёте":"In management accounts","ВКЛ":"ON","Вид таблицы":"Table view","Внедрение":"Implementation","Внедренцы":"Implementers","Вопросы":"Questions","Выручка · Май":"Revenue · May","Выручка по неделям":"Revenue by week","Галерея":"Gallery","Голос":"Voice","Дальше вы просто пользуетесь Ritu. Бизнес структурирован — за вас.":"Then you simply use Ritu. The business is structured — for you.","Даниил М.":"Daniil M.","Даниил М. · 24 сен":"Daniil M. · 24 Sep","Данил М.":"Danil M.","Данил М. · 3 сен":"Danil M. · 3 Sep","Данные входят в Ritu откуда угодно и раскладываются по полям автоматически.":"Data enters Ritu from anywhere and is filed into fields automatically.","Дебиторка · старение":"Receivables · aging","Денежный поток · прогноз":"Cash flow · forecast","Деятельность":"Activity","Договор L-2024":"Contract L-2024","Документы":"Documents","Доска бухгалтера":"Accountant's board","Доска и виды одной таблицы":"A board and views of one table","Доски 24 · Документы 12 · Ниши 6 · Представления 9":"Boards 24 · Documents 12 · Niches 6 · Views 9","Доски и отчёты собирают цифры в картину. AI подсвечивает, что требует внимания, и объясняет почему.":"Boards and reports gather the numbers into a picture. AI highlights what needs attention and explains why.","Доход 100 дол":"Income 100 dollars","Другой шаблон":"Another template","Загружает данные из":"Loads data from","Загрузил":"Loaded","Заявка":"Request","Из банка по API, Google Sheets и Excel, 1С (УПД, XML), почты, Telegram и любой системы через webhook. А ещё из чата — голосом, текстом, фото чека или файлом.":"From the bank via API, Google Sheets and Excel, 1C (UPD, XML), mail, Telegram, and any system via webhook. And from chat — by voice, text, a photo of a receipt, or a file.","Или прямо сейчас — введите в чате":"Or right now — type it in the chat","Имя*":"Name*","Итого · чтобы собственник видел цифры":"Total · so the owner can see the numbers","К содержанию":"Skip to content","Как работает":"How it works","Как это работает":"How it works","Календарь":"Calendar","Канбан":"Kanban","Команда":"Team","Команда на учёте":"Team on the books","Компания":"Company","Конструктор":"Constructor","Конструктор · 10 блоков логики":"Constructor · 10 logic blocks","Конструктор виртуальных сотрудников":"Constructor of virtual employees","Конструктор виртуальных сотрудников для бизнеса":"Constructor of virtual employees for business","Контакты":"Contacts","Контекст AI":"AI context","Кто видит данные компании?":"Who sees the company's data?","Кто видит счета, акты и свои документы.":"Who sees invoices, acts, and their own documents.","Кто что умеет делать с записью.":"Who can do what with a record.","Логика бизнеса собирается из блоков. Пишете словами — AI превращает это в настройку. Меняете — со следующего дня всё работает по-новому.":"Business logic is assembled from blocks. You write in words — AI turns that into a setup. You change it — from the next day everything runs the new way.","Люди, контрагенты, договорённости.":"People, counterparties, agreements.","М":"M","МОИ МОДУЛИ":"MY MODULES","Маша ждёт решение":"Masha is waiting for a decision","Меню":"Menu","Мой бизнес":"My business","На проверке":"In review","Набор форм, представлений, отчётов, правил, процессов, агентов и документов, собранный из живого конструктора под нишу.":"A set of forms, views, reports, rules, processes, agents, and documents, assembled from the live constructor for a niche.","Нажимая кнопку, вы соглашаетесь на обработку персональных данных согласно политике конфиденциальности.":"By pressing the button, you agree to the processing of personal data under the privacy policy.","Найди или запиши…":"Find or write…","Например: автологистика, 2 юрлица, ВЭД":"For example: car logistics, 2 legal entities, foreign trade","Настроить загрузку · 6 источников":"Set up import · 6 sources","Недавние вопросы":"Recent questions","Нет. Логика собирается из 10 блоков конструктора. Вы описываете словами, что нужно, — AI превращает это в настройку.":"No. The logic is assembled from 10 constructor blocks. You describe in words what you need — AI turns that into a setup.","Нужен программист или внедренец?":"Do you need a programmer or an implementer?","Один клик — новый вид. Данные те же.":"One click — a new view. The data stays the same.","Один цикл · один сервис":"One cycle · one service","Одна таблица — любой вид. Переключите вид ниже.":"One table — any view. Switch the view below.","Операции · Сделки · 184 записи":"Operations · Deals · 184 records","Операции доска":"Operations board","Операционная платформа для бизнеса. Продукт компании MY STRATEGY DOO.":"An operating platform for business. A product of MY STRATEGY DOO.","Оставить заявку":"Leave a request","Оставьте контакты — свяжемся, зададим пару вопросов о бизнесе и покажем, как Ritu ляжет на ваши процессы.":"Leave your contacts — we'll get in touch, ask a couple of questions about the business, and show how Ritu fits your processes.","От $79 в месяц за компанию. Это меньше, чем стоят внедренцы, команда на ручном учёте и 7+ отдельных сервисов.":"From $79 per month per company. That is less than implementers, a team keeping the books by hand, and 7+ separate services.","Отделяет «сырые» данные для управленческого учёта от данных для бухгалтерии":"Separates raw data for management accounts from data for accounting","Откуда Ritu берёт данные?":"Where does Ritu get data?","Откуда угодно, по полям":"From anywhere, into fields","Отток −12 · Расходы −5%":"Churn −12 · Expenses −5%","Отчёты":"Reports","Отчёты · Май 2026":"Reports · May 2026","Перепроверяет ошибки и ищет пропуски, чтобы всё было заполнено, а не забыто":"Rechecks errors and looks for gaps, so everything is filled in and nothing is forgotten","Пересмотреть договор":"Review the contract","Погрузка":"Loading","Под капотом — жизненный цикл данных":"Under the hood — the data lifecycle","Покажем Ritu на вашем бизнесе":"We'll show Ritu on your business","Политика конфиденциальности":"Privacy policy","Посмотреть внутри":"Look inside","Почему упала маржа?":"Why did the margin fall?","Прибыль +247k":"Profit +247k","Проблема":"Problem","Проверки и развилки без кода.":"Checks and branches without code.","Прогноз июнь–авг":"Forecast Jun–Aug","Проекты":"Projects","Профиль":"Profile","Рабочее":"Work","Разбор маржи вашими данными":"A margin review on your data","Разделы":"Sections","Разные сервисы":"Separate services","Расскажите, чем занимается бизнес… Вопрос 1 из 6":"Tell us what the business does… Question 1 of 6","Расходы":"Expenses","Расходы на систему":"System costs","Рег. номер":"Reg. no.","Регламент выгрузки":"Unloading procedure","Результат.":"Result.","Реквизиты":"Details","Решение":"Solution","Сверка ДДС · май":"Cash reconciliation · May","Свой вход у роли.":"Each role has its own login.","Сдвинуть предоплату":"Move the prepayment","Семен И.":"Semen I.","Семен И. · 9 сен":"Semen I. · 9 Sep","Сентябрь 2026 · со вторника":"September 2026 · starts on Tuesday","Сколько времени занимает запуск?":"How long does launch take?","Сколько стоит Ritu?":"How much does Ritu cost?","Сметы · скоро":"Estimates · soon","Снимает со специалиста нагрузку — думать, куда что записать":"Takes the load off the specialist — deciding where to record what","Создать":"Create","Спросил":"Asked","Спросить Машу":"Ask Masha","Структурируют учёт под бизнес. Поддерживают, переделывают при изменениях.":"They structure the books around the business. They maintain them and redo them when things change.","Счета":"Invoices","Считают поля. Меняете формулу — цифра на следующий день другая.":"They calculate fields. Change a formula — the number is different the next day.","Таблица":"Table","Текст":"Text","Телефон, AI-помощник":"Phone, AI assistant","Телефон, email или Telegram*":"Phone, email, or Telegram*","У каждой роли свой кабинет и свои права: основатель видит всё, финдиректор — финансы, бухгалтер — счета и акты, клиент — только свои документы.":"Each role has its own workspace and its own rights: the founder sees everything, the CFO sees the finances, the accountant sees invoices and acts, the client sees only their own documents.","УПД":"UPD","УПД · 1С":"UPD · 1C","Увидел":"Saw","Управляешь":"You manage","Условия использования":"Terms of use","Установить":"Install","Утро основателя":"Founder's morning","Файл":"File","Форма":"Form","Фото":"Photo","Фото чека":"Receipt photo","Цена +10%":"Price +10%","Цикл":"Cycle","Чарт":"Chart","Частые вопросы":"Common questions","Чем занимается бизнес":"What the business does","Через 20 минут бизнес работает в Ritu. Без разработчиков и внедренцев.":"In 20 minutes the business is running in Ritu. No developers and no implementers.","Черновик":"Draft","Четыре шага":"Four steps","Что сделать с арендой?":"What should we do about the rent?","Чтобы бизнес работал структурно, владелец тратит внимание, деньги и время не на бизнес — а на то, чтобы его структурировать и поддерживать, где":"For the business to run in a structured way, the owner spends attention, money, and time not on the business — but on structuring and maintaining it, where","Шаблон «Автологистика · ВЭД»":"Template “Car logistics · foreign trade”","Шаблоны.":"Templates.","Язык":"Language","агента":"agents","аренда 300 долларов за май":"rent 300 dollars for May","в месяц на систему":"per month on the system","видите, что получилось, и пробуете":"you see the result and try it","вс":"Su","вт":"Tu","зарплат на 5–6 человек":"in salaries for 5–6 people","любая система":"any system","маржа 38% · −3 п.п.":"margin 38% · −3 pp","меняете и запускаете — всё работает":"you change it and launch — it works","микрофон":"microphone","на внедрение и поддержку":"on implementation and support","на внедрение и согласование":"on implementation and sign-off","настраиваете сами или просите AI":"you set it up yourself or ask AI","объясняет, что произошло":"explains what happened","от $79/мес":"from $79/mo","отчётов":"reports","память · роль Основатель":"memory · role Founder","письма и вложения":"mail and attachments","пн":"Mo","показывает цифры и график":"shows the numbers and a chart","правил":"rules","предлагает следующее действие":"suggests the next action","представлений":"views","процессов":"processes","пт":"Fr","разных сервисов":"separate services","сб":"Sa","скрепка":"paperclip","ср":"We","ссылается на отчёт или документ":"links to a report or a document","факт / прогноз":"actual / forecast","форм":"forms","формул":"formulas","чат и файлы":"chat and files","человек в команде":"people on the team","чт":"Th","шаблонов":"templates","шаблоны под ниши":"templates for niches","− $1–5k / мес":"− $1–5k / mo","− $2–4k / мес":"− $2–4k / mo","− $300 / мес":"− $300 / mo","✦ 10 блоков вместо кода. Собираете как конструктор. Без разработчиков.":"✦ 10 blocks instead of code. You assemble it like a constructor. No developers.","✦ AI умеет: читать таблицу, строить отчёт, сравнивать периоды, строить прогноз, искать аномалии и объяснять, что произошло.":"✦ AI can: read a table, build a report, compare periods, build a forecast, find anomalies, and explain what happened.","✦ Записал 3 операции":"✦ Recorded 3 entries","✦ Контекст AI: все ваши таблицы, отчёты, правила, память о людях и контрагентах, роль того, кто спрашивает.":"✦ AI context: all your tables, reports, rules, memory of people and counterparties, and the role of the person asking.","Закрыть":"Close","Заполните поле":"Fill in this field","Откроется почтовая программа с готовым письмом — отправьте его, и заявка придёт к нам.":"Your mail app will open with a ready message — send it, and the request will reach us.","Ritu — заявка":"Ritu — request","Ritu · конструктор виртуальных сотрудников":"Ritu · constructor of virtual employees"},"me":{"$3–9k/мес":"$3–9k/mj.","+ 1 человек в команде вместо 4-х — экономия":"+ 1 osoba u timu umjesto 4 — ušteda","+ Создать модуль":"+ Novi modul","01 Документов":"01 Dokumenata","02 Отчётов":"02 Izvještaja","03 Формулы":"03 Formule","04 Правила":"04 Pravila","05 Автоматизация":"05 Automatizacija","06 Скилы · агенты":"06 Vještine · agenti","07 Память":"07 Pamćenje","08 Кабинеты":"08 Kabineti","09 Права RBAC":"09 Prava RBAC","1 человек":"1 osoba","10 Шаблоны":"10 Šablona","10 блоков конструктора":"10 blokova konstruktora","12 таблиц · 847 строк":"12 tabela · 847 redova","16 сен":"16 sep.","1С":"1C","1С · Excel · Google Sheets · Банк-клиент · CRM · Trello · Zoom · Dropbox…":"1C · Excel · Google Sheets · Banka-klijent · CRM · Trello · Zoom · Dropbox…","20 минут":"20 minuta","24 сен":"24 sep.","2–7 мес":"2–7 mj.","3 сен":"3 sep.","38% против 41%. Три причины: аренда +18%, 2 клиента с низким чеком, комиссия +9%.":"38% naspram 41%. Tri razloga: kirija +18%, 2 klijenta sa niskim iznosom, provizija +9%.","4 листа, 15 мин":"4 lista, 15 min","4 требуют решения · ~17 мин":"4 traže odluku · ~17 min","5 отчётов · 8 правил":"5 izvještaja · 8 pravila","5 типов: Смета, Счёт, Акт, УПД, Договор":"5 tipova: Predračun, Račun, Akt, UPD, Ugovor","50 лар · интернет":"50 lari · internet","5–6 человек":"5–6 ljudi","5–6 человек: 2 финансиста · 1 бухгалтер · 1 сметчик · 1 экономист · 1 на вводе данных. Долгий подбор, много ошибок.":"5–6 ljudi: 2 finansijera · 1 računovođa · 1 predmjeravač · 1 ekonomista · 1 na unosu podataka. Dug izbor, mnogo grešaka.","5–7 развёрнутых вопросов о бизнесе — AI определяет нишу и структуру.":"5–7 razvijenih pitanja o biznisu — AI određuje nišu i strukturu.","7 типов: ДДС, P&L, Баланс, Проект, Продукт, ABC, Обор.":"7 tipova: Novčani tok, P&L, Bilans, Projekat, Proizvod, ABC, Obrt","7+ подписок + потери на переключении":"7+ pretplata + gubici na prebacivanju","9 сен":"9 sep.","91% · AI сшил 12":"91% · AI je spojio 12","AI · ТЕЛЕФОН":"AI · TELEFON","AI отвечает на живой вопрос — вашими данными, в контексте вашего бизнеса, с графиком и ссылками на отчёты.":"AI odgovara na živo pitanje — vašim podacima, u kontekstu vašeg biznisa, sa grafikonom i linkovima na izvještaje.","AI помогает распознать и верно занести данные.":"AI pomaže da se podaci prepoznaju i tačno unesu.","AI-онбординг · подбор шаблона":"AI-onboarding · izbor šablona","AI-онбординг задаёт 5–7 вопросов о бизнесе и подбирает шаблон под вашу нишу. Через 20 минут бизнес уже работает в Ritu.":"AI-onboarding postavlja 5–7 pitanja o biznisu i bira šablon za vašu nišu. Za 20 minuta biznis već radi u Ritu.","AI-онбординг.":"AI-onboarding.","AI-совет: запросить предоплату до отгрузки.":"AI savjet: tražiti avans prije otpreme.","AI-чат":"AI-čet","AI-чат · Разбор маржи":"AI-čet · Analiza marže","AI: Bravo — 72% старше 60 дней → звонок Маше":"AI: Bravo — 72% starije od 60 dana → poziv Maši","Bravo +38k, просрочен 3 дня":"Bravo +38k, kasni 3 dana","Email-парсер":"Email parser","P&L Май":"P&L maj","P&L Май · ссылка":"P&L maj · link","Ritu заменяет команду внедренцев умным AI внутри и шаблонами — готовыми связками из живых элементов нашего конструктора. Вы просто выбираете нужный.":"Ritu zamjenjuje tim implementatora AI-jem unutra i šablonima — gotovim vezama živih elemenata našeg konstruktora. Vi samo birate potreban.","Ritu создаёт виртуального сотрудника, который структурирует, автоматизирует и визуализирует нужные вещи.":"Ritu stvara virtualnog zaposlenog koji strukturira, automatizuje i vizualizuje ono što treba.","ritu.app · AI-онбординг":"ritu.app · AI-onboarding","ritu.app · AI-чат":"ritu.app · AI-čet","ritu.app · Загрузил":"ritu.app · Učitao","ritu.app · Конструктор":"ritu.app · Konstruktor","ritu.app · Отчёты":"ritu.app · Izvještaji","ritu.app · Утро основателя":"ritu.app · Jutro osnivača","А не нужно внедрять силами команды из 5–6 человек и тратить месяцы.":"Ne treba uvoditi sistem timom od 5–6 ljudi i trošiti mjesece.","Автологистика. Возим авто из Европы и США в РФ и Грузию. 2 юрлица, ВЭД.":"Autologistika. Vozimo auta iz Evrope i SAD u Rusiju i Gruziju. 2 pravna lica, spoljna trgovina.","Адрес":"Adresa","Аренда 300 лар":"Kirija 300 lari","Архив":"Arhiva","Асхаб В.":"Askhab V.","Асхаб В. · 16 сен":"Askhab V. · 16 sep.","Банк → AI → Акт / ДДС":"Banka → AI → Akt / Novčani tok","Банк-API":"Banka-API","В бухучёт":"U knjigovodstvu","В порту":"U luci","В пути":"Na putu","В управ. учёте":"U upravnom računovodstvu","ВКЛ":"UKL","Вид таблицы":"Prikaz tabele","Внедрение":"Uvođenje","Внедренцы":"Implementatori","Вопросы":"Pitanja","Выручка · Май":"Prihod · maj","Выручка по неделям":"Prihod po nedjeljama","Галерея":"Galerija","Голос":"Glas","Дальше вы просто пользуетесь Ritu. Бизнес структурирован — за вас.":"Dalje jednostavno koristite Ritu. Biznis je strukturiran — za vas.","Даниил М.":"Daniil M.","Даниил М. · 24 сен":"Daniil M. · 24 sep.","Данил М.":"Danil M.","Данил М. · 3 сен":"Danil M. · 3 sep.","Данные входят в Ritu откуда угодно и раскладываются по полям автоматически.":"Podaci ulaze u Ritu odakle god i sami se slažu u polja.","Дебиторка · старение":"Potraživanja · starost","Денежный поток · прогноз":"Novčani tok · prognoza","Деятельность":"Djelatnost","Договор L-2024":"Ugovor L-2024","Документы":"Dokumenti","Доска бухгалтера":"Tabla računovođe","Доска и виды одной таблицы":"Tabla i prikazi jedne tabele","Доски 24 · Документы 12 · Ниши 6 · Представления 9":"Table 24 · Dokumenti 12 · Niše 6 · Prikazi 9","Доски и отчёты собирают цифры в картину. AI подсвечивает, что требует внимания, и объясняет почему.":"Table i izvještaji skupljaju brojke u sliku. AI označava šta traži pažnju i objašnjava zašto.","Доход 100 дол":"Prihod 100 dolara","Другой шаблон":"Drugi šablon","Загружает данные из":"Učitava podatke iz","Загрузил":"Učitao","Заявка":"Zahtjev","Из банка по API, Google Sheets и Excel, 1С (УПД, XML), почты, Telegram и любой системы через webhook. А ещё из чата — голосом, текстом, фото чека или файлом.":"Iz banke preko API-ja, Google Sheets i Excel, 1C (UPD, XML), pošte, Telegrama i bilo kog sistema preko webhook-a. I iz četa — glasom, tekstom, fotografijom računa ili fajlom.","Или прямо сейчас — введите в чате":"Ili odmah — unesite u čet","Имя*":"Ime*","Итого · чтобы собственник видел цифры":"Ukupno · da vlasnik vidi brojke","К содержанию":"Na sadržaj","Как работает":"Kako radi","Как это работает":"Kako to radi","Календарь":"Kalendar","Канбан":"Kanban","Команда":"Tim","Команда на учёте":"Tim na evidenciji","Компания":"Kompanija","Конструктор":"Konstruktor","Конструктор · 10 блоков логики":"Konstruktor · 10 blokova logike","Конструктор виртуальных сотрудников":"Konstruktor virtualnih zaposlenih","Конструктор виртуальных сотрудников для бизнеса":"Konstruktor virtualnih zaposlenih za biznis","Контакты":"Kontakti","Контекст AI":"Kontekst AI","Кто видит данные компании?":"Ko vidi podatke kompanije?","Кто видит счета, акты и свои документы.":"Ko vidi račune, akte i svoje dokumente.","Кто что умеет делать с записью.":"Ko šta umije da uradi sa zapisom.","Логика бизнеса собирается из блоков. Пишете словами — AI превращает это в настройку. Меняете — со следующего дня всё работает по-новому.":"Logika biznisa se sklapa iz blokova. Pišete riječima — AI to pretvara u podešavanje. Promijenite — od sljedećeg dana sve radi po novom.","Люди, контрагенты, договорённости.":"Ljudi, ugovorne strane, dogovori.","М":"M","МОИ МОДУЛИ":"MOJI MODULI","Маша ждёт решение":"Maša čeka odluku","Меню":"Meni","Мой бизнес":"Moj biznis","На проверке":"Na provjeri","Набор форм, представлений, отчётов, правил, процессов, агентов и документов, собранный из живого конструктора под нишу.":"Skup obrazaca, prikaza, izvještaja, pravila, procesa, agenata i dokumenata, skupljen iz živog konstruktora za nišu.","Нажимая кнопку, вы соглашаетесь на обработку персональных данных согласно политике конфиденциальности.":"Pritiskom na dugme pristajete na obradu ličnih podataka prema politici privatnosti.","Найди или запиши…":"Nađi ili zapiši…","Например: автологистика, 2 юрлица, ВЭД":"Na primjer: autologistika, 2 pravna lica, spoljna trgovina","Настроить загрузку · 6 источников":"Podesi učitavanje · 6 izvora","Недавние вопросы":"Skorašnja pitanja","Нет. Логика собирается из 10 блоков конструктора. Вы описываете словами, что нужно, — AI превращает это в настройку.":"Ne. Logika se sklapa iz 10 blokova konstruktora. Opišete riječima šta treba — AI to pretvara u podešavanje.","Нужен программист или внедренец?":"Treba li programer ili implementator?","Один клик — новый вид. Данные те же.":"Jedan klik — novi prikaz. Podaci su isti.","Один цикл · один сервис":"Jedan ciklus · jedan servis","Одна таблица — любой вид. Переключите вид ниже.":"Jedna tabela — bilo koji prikaz. Prebacite prikaz ispod.","Операции · Сделки · 184 записи":"Operacije · Poslovi · 184 zapisa","Операции доска":"Tabla operacija","Операционная платформа для бизнеса. Продукт компании MY STRATEGY DOO.":"Operativna platforma za biznis. Proizvod kompanije MY STRATEGY DOO.","Оставить заявку":"Ostavite zahtjev","Оставьте контакты — свяжемся, зададим пару вопросов о бизнесе и покажем, как Ritu ляжет на ваши процессы.":"Ostavite kontakt — javićemo se, postavićemo par pitanja o biznisu i pokazaćemo kako Ritu leži na vaše procese.","От $79 в месяц за компанию. Это меньше, чем стоят внедренцы, команда на ручном учёте и 7+ отдельных сервисов.":"Od $79 mjesečno po kompaniji. To je manje nego implementatori, tim na ručnom vođenju i 7+ zasebnih servisa.","Отделяет «сырые» данные для управленческого учёта от данных для бухгалтерии":"Odvaja „sirove“ podatke za upravno računovodstvo od podataka za knjigovodstvo","Откуда Ritu берёт данные?":"Odakle Ritu uzima podatke?","Откуда угодно, по полям":"Odakle god, u polja","Отток −12 · Расходы −5%":"Odliv −12 · Rashodi −5%","Отчёты":"Izvještaji","Отчёты · Май 2026":"Izvještaji · maj 2026","Перепроверяет ошибки и ищет пропуски, чтобы всё было заполнено, а не забыто":"Ponovo provjerava greške i traži praznine, da sve bude popunjeno, a ne zaboravljeno","Пересмотреть договор":"Pregledati ugovor","Погрузка":"Utovar","Под капотом — жизненный цикл данных":"Ispod haube — životni ciklus podataka","Покажем Ritu на вашем бизнесе":"Pokazaćemo Ritu na vašem biznisu","Политика конфиденциальности":"Politika privatnosti","Посмотреть внутри":"Pogledaj unutra","Почему упала маржа?":"Zašto je pala marža?","Прибыль +247k":"Dobit +247k","Проблема":"Problem","Проверки и развилки без кода.":"Provjere i račvanja bez koda.","Прогноз июнь–авг":"Prognoza jun–avg","Проекты":"Projekti","Профиль":"Profil","Рабочее":"Radno","Разбор маржи вашими данными":"Analiza marže vašim podacima","Разделы":"Odjeljci","Разные сервисы":"Razni servisi","Расскажите, чем занимается бизнес… Вопрос 1 из 6":"Recite čime se biznis bavi… Pitanje 1 od 6","Расходы":"Rashodi","Расходы на систему":"Troškovi sistema","Рег. номер":"Reg. broj","Регламент выгрузки":"Reglement istovara","Результат.":"Rezultat.","Реквизиты":"Podaci","Решение":"Rješenje","Сверка ДДС · май":"Usklađivanje novčanog toka · maj","Свой вход у роли.":"Svaka uloga ima svoj ulaz.","Сдвинуть предоплату":"Pomjeriti avans","Семен И.":"Semen I.","Семен И. · 9 сен":"Semen I. · 9 sep.","Сентябрь 2026 · со вторника":"Septembar 2026 · od utorka","Сколько времени занимает запуск?":"Koliko traje pokretanje?","Сколько стоит Ritu?":"Koliko košta Ritu?","Сметы · скоро":"Predračuni · uskoro","Снимает со специалиста нагрузку — думать, куда что записать":"Skida sa specijaliste teret — da misli kuda šta da upiše","Создать":"Kreiraj","Спросил":"Pitao","Спросить Машу":"Pitaj Mašu","Структурируют учёт под бизнес. Поддерживают, переделывают при изменениях.":"Strukturiraju evidenciju prema biznisu. Održavaju je i prepravljaju kad se nešto promijeni.","Счета":"Računi","Считают поля. Меняете формулу — цифра на следующий день другая.":"Računaju polja. Promijenite formulu — broj je sljedećeg dana drugi.","Таблица":"Tabela","Текст":"Tekst","Телефон, AI-помощник":"Telefon, AI pomoćnik","Телефон, email или Telegram*":"Telefon, email ili Telegram*","У каждой роли свой кабинет и свои права: основатель видит всё, финдиректор — финансы, бухгалтер — счета и акты, клиент — только свои документы.":"Svaka uloga ima svoj kabinet i svoja prava: osnivač vidi sve, finansijski direktor — finansije, računovođa — račune i akte, klijent — samo svoje dokumente.","УПД":"UPD","УПД · 1С":"UPD · 1C","Увидел":"Vidio","Управляешь":"Upravljaš","Условия использования":"Uslovi korišćenja","Установить":"Instaliraj","Утро основателя":"Jutro osnivača","Файл":"Fajl","Форма":"Forma","Фото":"Foto","Фото чека":"Foto računa","Цена +10%":"Cijena +10%","Цикл":"Ciklus","Чарт":"Grafik","Частые вопросы":"Česta pitanja","Чем занимается бизнес":"Čime se biznis bavi","Через 20 минут бизнес работает в Ritu. Без разработчиков и внедренцев.":"Za 20 minuta biznis radi u Ritu. Bez programera i implementatora.","Черновик":"Nacrt","Четыре шага":"Četiri koraka","Что сделать с арендой?":"Šta uraditi sa kirijom?","Чтобы бизнес работал структурно, владелец тратит внимание, деньги и время не на бизнес — а на то, чтобы его структурировать и поддерживать, где":"Da bi biznis radio strukturirano, vlasnik troši pažnju, novac i vrijeme ne na biznis — nego na to da ga strukturira i održava, gdje","Шаблон «Автологистика · ВЭД»":"Šablon „Autologistika · spoljna trgovina“","Шаблоны.":"Šabloni.","Язык":"Jezik","агента":"agenata","аренда 300 долларов за май":"kirija 300 dolara za maj","в месяц на систему":"mjesečno na sistem","видите, что получилось, и пробуете":"vidite šta je ispalo i probate","вс":"ne","вт":"ut","зарплат на 5–6 человек":"plata za 5–6 ljudi","любая система":"bilo koji sistem","маржа 38% · −3 п.п.":"marža 38% · −3 p.p.","меняете и запускаете — всё работает":"mijenjate i pokrećete — sve radi","микрофон":"mikrofon","на внедрение и поддержку":"na uvođenje i podršku","на внедрение и согласование":"na uvođenje i usaglašavanje","настраиваете сами или просите AI":"podešavate sami ili tražite AI","объясняет, что произошло":"objašnjava šta se desilo","от $79/мес":"od $79/mj.","отчётов":"izvještaja","память · роль Основатель":"pamćenje · uloga Osnivač","письма и вложения":"pisma i prilozi","пн":"po","показывает цифры и график":"pokazuje brojke i grafik","правил":"pravila","предлагает следующее действие":"predlaže sljedeću radnju","представлений":"prikaza","процессов":"procesa","пт":"pe","разных сервисов":"raznih servisa","сб":"su","скрепка":"spajalica","ср":"sr","ссылается на отчёт или документ":"upućuje na izvještaj ili dokument","факт / прогноз":"ostvareno / prognoza","форм":"obrazaca","формул":"formula","чат и файлы":"čet i fajlovi","человек в команде":"ljudi u timu","чт":"če","шаблонов":"šablona","шаблоны под ниши":"šabloni za niše","− $1–5k / мес":"− $1–5k / mj.","− $2–4k / мес":"− $2–4k / mj.","− $300 / мес":"− $300 / mj.","✦ 10 блоков вместо кода. Собираете как конструктор. Без разработчиков.":"✦ 10 blokova umjesto koda. Sklapate kao konstruktor. Bez programera.","✦ AI умеет: читать таблицу, строить отчёт, сравнивать периоды, строить прогноз, искать аномалии и объяснять, что произошло.":"✦ AI umije: čitati tabelu, praviti izvještaj, porediti periode, praviti prognozu, tražiti anomalije i objašnjavati šta se desilo.","✦ Записал 3 операции":"✦ Zapisao 3 stavke","✦ Контекст AI: все ваши таблицы, отчёты, правила, память о людях и контрагентах, роль того, кто спрашивает.":"✦ Kontekst AI: sve vaše tabele, izvještaji, pravila, pamćenje o ljudima i stranama, uloga onoga ko pita.","Закрыть":"Zatvori","Заполните поле":"Popunite polje","Откроется почтовая программа с готовым письмом — отправьте его, и заявка придёт к нам.":"Otvoriće se program za poštu sa spremnim pismom — pošaljite ga, i zahtjev stiže nama.","Ritu — заявка":"Ritu — zahtjev","Ritu · конструктор виртуальных сотрудников":"Ritu · konstruktor virtualnih zaposlenih"}};
+  var currentLang = "ru";
+  function t(key) {
+    var pack = DICT[currentLang] || DICT.ru;
+    return Object.prototype.hasOwnProperty.call(pack, key) ? pack[key] : key;
+  }
+  function translateNode(node, pack) {
+    if (node._i18nKey == null) {
+      var raw = node.nodeValue;
+      var trim = raw.trim();
+      if (!Object.prototype.hasOwnProperty.call(DICT.ru, trim)) return;
+      var at = raw.indexOf(trim);
+      node._i18nKey = trim;
+      node._i18nPre = raw.slice(0, at);
+      node._i18nPost = raw.slice(at + trim.length);
+    }
+    var value = pack[node._i18nKey];
+    if (value == null) return;
+    node.nodeValue = node._i18nPre + value + node._i18nPost;
+  }
+  function translateAttr(el, attr, pack) {
+    var bag = el._i18nAttr || (el._i18nAttr = {});
+    if (bag[attr] == null) {
+      var cur = el.getAttribute(attr);
+      if (!cur || !Object.prototype.hasOwnProperty.call(DICT.ru, cur)) return;
+      bag[attr] = cur;
+    }
+    if (pack[bag[attr]] != null) el.setAttribute(attr, pack[bag[attr]]);
+  }
+  var langButtons = Array.prototype.slice.call(document.querySelectorAll(".langs .lang"));
+  var langKey = "ritu-lang";
+  function applyLang(code) {
+    if (!DICT[code]) code = "ru";
+    currentLang = code;
+    document.documentElement.lang = code;
+    var pack = DICT[code];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        var tag = parent.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE") return NodeFilter.FILTER_REJECT;
+        if (parent.id === "menu-label" || parent.id === "form-status" || parent.classList.contains("err")) return NodeFilter.FILTER_REJECT;
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) { translateNode(node, pack); });
+    document.querySelectorAll("[aria-label], [placeholder]").forEach(function (el) {
+      if (el.hasAttribute("aria-label")) translateAttr(el, "aria-label", pack);
+      if (el.hasAttribute("placeholder")) translateAttr(el, "placeholder", pack);
+    });
+    if (document._titleKey == null) document._titleKey = document.title;
+    if (pack[document._titleKey] != null) document.title = pack[document._titleKey];
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      if (metaDesc._i18nKey == null) metaDesc._i18nKey = metaDesc.getAttribute("content");
+      if (pack[metaDesc._i18nKey] != null) metaDesc.setAttribute("content", pack[metaDesc._i18nKey]);
+    }
+    if (menuLabel && menu) menuLabel.textContent = menu.getAttribute("aria-expanded") === "true" ? t("Закрыть") : t("Меню");
+    document.querySelectorAll(".err").forEach(function (el) {
+      if (el.textContent.trim()) el.textContent = t("Заполните поле");
+    });
+    var status = document.getElementById("form-status");
+    if (status && status.textContent.trim()) status.textContent = t("Откроется почтовая программа с готовым письмом — отправьте его, и заявка придёт к нам.");
+    langButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-lang") === code ? "true" : "false");
+    });
+    try { localStorage.setItem(langKey, code); } catch (err) {}
+  }
+  var savedLang = "ru";
+  try { savedLang = localStorage.getItem(langKey) || "ru"; } catch (err) {}
+  applyLang(savedLang);
+  langButtons.forEach(function (button) {
+    button.addEventListener("click", function () { applyLang(button.getAttribute("data-lang")); });
+  });
+  var form = document.getElementById("lead-form");
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var ok = true;
+      form.querySelectorAll("[required]").forEach(function (field) {
+        var err = field.parentElement.querySelector(".err");
+        var bad = !String(field.value || "").trim() || (field.type === "checkbox" && !field.checked);
+        if (err) err.textContent = bad ? t("Заполните поле") : "";
+        if (bad) ok = false;
+      });
+      if (!ok) return;
+      var lines = [];
+      form.querySelectorAll("input, textarea").forEach(function (field) {
+        if (field.type === "checkbox" || field.type === "submit") return;
+        var label = field.parentElement && field.parentElement.querySelector("span");
+        var name = label ? label.textContent.replace(/\*$/, "") : field.name;
+        var value = String(field.value || "").trim();
+        if (value) lines.push(name + ": " + value);
+      });
+      var status = document.getElementById("form-status");
+      if (status) status.textContent = t("Откроется почтовая программа с готовым письмом — отправьте его, и заявка придёт к нам.");
+      window.location.href = "mailto:info@my-strategia.com?subject=" + encodeURIComponent(t("Ritu — заявка")) + "&body=" + encodeURIComponent(lines.join("\n"));
+    });
+  }
+})();
+</script>
+</body>
+</html>
